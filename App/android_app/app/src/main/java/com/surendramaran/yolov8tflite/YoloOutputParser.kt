@@ -1,7 +1,7 @@
 package com.surendramaran.yolov8tflite
 
 /**
- * Turns raw YOLOv8 output into boxes.
+ * Turns raw YOLO output into boxes.
  *
  * The output is laid out channel by channel: every candidate's cx, then every cy, w and h,
  * followed by one run of scores per label.
@@ -54,7 +54,7 @@ class YoloOutputParser(
 
     private companion object {
         const val BOX_CHANNELS = 4
-        const val CONFIDENCE_THRESHOLD = 0.3f
+        const val CONFIDENCE_THRESHOLD = 0.25f
         const val IOU_THRESHOLD = 0.5f
     }
 }

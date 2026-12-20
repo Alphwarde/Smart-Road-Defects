@@ -36,7 +36,7 @@ class DetectionTest {
     fun dropsUnlikelyAndOutOfFrameBoxes() {
         val boxes = parse(
             listOf("Pothole"),
-            floatArrayOf(0.5f, 0.5f, 0.2f, 0.2f, 0.3f),
+            floatArrayOf(0.5f, 0.5f, 0.2f, 0.2f, 0.25f),
             floatArrayOf(0.05f, 0.5f, 0.2f, 0.2f, 0.9f)
         )
         assertEquals(emptyList<BoundingBox>(), boxes)

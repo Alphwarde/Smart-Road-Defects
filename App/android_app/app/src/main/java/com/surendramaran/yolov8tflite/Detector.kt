@@ -25,9 +25,9 @@ class Detector(context: Context) : Closeable {
         Interpreter.Options().apply { numThreads = 4 }
     )
 
-    // Input is [1, height, width, 3]; output is [1, channels, candidates].
-    private val inputHeight = interpreter.getInputTensor(0).shape()[1]
-    private val inputWidth = interpreter.getInputTensor(0).shape()[2]
+    // Input is [1, 3, height, width]; output is [1, channels, candidates].
+    private val inputHeight = interpreter.getInputTensor(0).shape()[2]
+    private val inputWidth = interpreter.getInputTensor(0).shape()[3]
     private val outputShape = interpreter.getOutputTensor(0).shape()
 
     private val inputBitmap = Bitmap.createBitmap(inputWidth, inputHeight, Bitmap.Config.ARGB_8888)
@@ -58,7 +58,7 @@ class Detector(context: Context) : Closeable {
 
     override fun close() = interpreter.close()
 
-    /** Rotates and scales in one draw, then writes RGB values in the 0..1 range. */
+    /** Rotates and scales in one draw, then writes all red, green and blue values in turn, in the 0..1 range. */
     private fun loadInput(frame: Bitmap, rotationDegrees: Int) {
         val bounds = RectF(0f, 0f, frame.width.toFloat(), frame.height.toFloat())
         val matrix = Matrix().apply {
@@ -70,18 +70,19 @@ class Detector(context: Context) : Closeable {
         inputCanvas.drawBitmap(frame, matrix, null)
         inputBitmap.getPixels(pixels, 0, inputWidth, 0, 0, inputWidth, inputHeight)
 
-        var index = 0
-        for (pixel in pixels) {
-            inputValues[index++] = (pixel shr 16 and 0xFF) / 255f
-            inputValues[index++] = (pixel shr 8 and 0xFF) / 255f
-            inputValues[index++] = (pixel and 0xFF) / 255f
+        val green = pixels.size
+        val blue = 2 * pixels.size
+        for ((index, pixel) in pixels.withIndex()) {
+            inputValues[index] = (pixel shr 16 and 0xFF) / 255f
+            inputValues[green + index] = (pixel shr 8 and 0xFF) / 255f
+            inputValues[blue + index] = (pixel and 0xFF) / 255f
         }
         inputBuffer.rewind()
         inputBuffer.asFloatBuffer().put(inputValues)
     }
 
     private companion object {
-        const val MODEL_PATH = "Base_Potholes_2-4_float32.tflite"
+        const val MODEL_PATH = "potholes_yolo26n.tflite"
         const val LABELS_PATH = "labels.txt"
 
         fun floatBuffer(size: Int): ByteBuffer =

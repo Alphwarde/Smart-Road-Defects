@@ -9,66 +9,49 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 
-class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs) {
+/** Draws labelled boxes on top of the camera preview. */
+class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
-    private var results = listOf<BoundingBox>()
-    private var boxPaint = Paint()
-    private var textBackgroundPaint = Paint()
-    private var textPaint = Paint()
+    private var boxes = emptyList<BoundingBox>()
+    private val textBounds = Rect()
 
-    private var bounds = Rect()
-
-    init {
-        initPaints()
+    private val boxPaint = Paint().apply {
+        color = ContextCompat.getColor(context, R.color.bounding_box_color)
+        strokeWidth = 8f
+        style = Paint.Style.STROKE
+    }
+    private val textBackgroundPaint = Paint().apply { color = Color.BLACK }
+    private val textPaint = Paint().apply {
+        color = Color.WHITE
+        textSize = 50f
     }
 
-    private fun initPaints() {
-        textBackgroundPaint.color = Color.BLACK
-        textBackgroundPaint.style = Paint.Style.FILL
-        textBackgroundPaint.textSize = 50f
-
-        textPaint.color = Color.WHITE
-        textPaint.style = Paint.Style.FILL
-        textPaint.textSize = 50f
-
-        boxPaint.color = ContextCompat.getColor(context!!, R.color.bounding_box_color)
-        boxPaint.strokeWidth = 8F
-        boxPaint.style = Paint.Style.STROKE
-    }
-
-    override fun draw(canvas: Canvas) {
-        super.draw(canvas)
-
-        results.forEach {
-            val left = it.x1 * width
-            val top = it.y1 * height
-            val right = it.x2 * width
-            val bottom = it.y2 * height
-
-            canvas.drawRect(left, top, right, bottom, boxPaint)
-            val drawableText = it.clsName
-
-            textBackgroundPaint.getTextBounds(drawableText, 0, drawableText.length, bounds)
-            val textWidth = bounds.width()
-            val textHeight = bounds.height()
-            canvas.drawRect(
-                left,
-                top,
-                left + textWidth + BOUNDING_RECT_TEXT_PADDING,
-                top + textHeight + BOUNDING_RECT_TEXT_PADDING,
-                textBackgroundPaint
-            )
-            canvas.drawText(drawableText, left, top + bounds.height(), textPaint)
-
-        }
-    }
-
-    fun setResults(boundingBoxes: List<BoundingBox>) {
-        results = boundingBoxes
+    fun setBoxes(newBoxes: List<BoundingBox>) {
+        if (boxes.isEmpty() && newBoxes.isEmpty()) return
+        boxes = newBoxes
         invalidate()
     }
 
-    companion object {
-        private const val BOUNDING_RECT_TEXT_PADDING = 8
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        for (box in boxes) {
+            val left = box.x1 * width
+            val top = box.y1 * height
+            canvas.drawRect(left, top, box.x2 * width, box.y2 * height, boxPaint)
+
+            textPaint.getTextBounds(box.label, 0, box.label.length, textBounds)
+            canvas.drawRect(
+                left,
+                top,
+                left + textBounds.width() + TEXT_PADDING,
+                top + textBounds.height() + TEXT_PADDING,
+                textBackgroundPaint
+            )
+            canvas.drawText(box.label, left, top + textBounds.height(), textPaint)
+        }
+    }
+
+    private companion object {
+        const val TEXT_PADDING = 8
     }
 }

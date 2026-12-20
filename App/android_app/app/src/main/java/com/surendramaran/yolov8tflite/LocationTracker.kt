@@ -1,0 +1,62 @@
+package com.surendramaran.yolov8tflite
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Looper
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+
+/** Follows the phone's position while started, dropping inaccurate fixes. */
+class LocationTracker(
+    private val context: Context,
+    private val onUpdate: (Location) -> Unit = {}
+) {
+    private val client = LocationServices.getFusedLocationProviderClient(context)
+    private val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000)
+        .setMinUpdateIntervalMillis(500)
+        .build()
+
+    private val callback = object : LocationCallback() {
+        override fun onLocationResult(result: LocationResult) {
+            val location = result.lastLocation ?: return
+            if (location.accuracy > MAX_ERROR_METERS) return
+            latest = location
+            onUpdate(location)
+        }
+    }
+
+    /** The best known position. Until the first accurate fix, the phone's last known one. */
+    var latest: Location? = null
+        private set
+
+    @SuppressLint("MissingPermission") // Covered by the check below.
+    fun start() {
+        if (!isPermitted(context)) return
+        client.lastLocation.addOnSuccessListener { if (latest == null) latest = it }
+        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+    }
+
+    fun stop() {
+        client.removeLocationUpdates(callback)
+    }
+
+    companion object {
+        private const val MAX_ERROR_METERS = 20
+
+        val PERMISSIONS = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+
+        fun isPermitted(context: Context) = PERMISSIONS.any {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+}

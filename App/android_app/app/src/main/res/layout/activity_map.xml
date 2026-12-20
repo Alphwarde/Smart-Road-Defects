@@ -17,5 +17,5 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:backgroundTint="@color/Blue"
-        android:text="Back" />
+        android:text="@string/back" />
 </RelativeLayout>

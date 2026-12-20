@@ -97,6 +97,25 @@ The Smart Road Defects Detection System operates through a user-friendly mobile 
     * **YOLO (You Only Look Once):**  Architecture used for training the object detection model.
     * **Python (TensorFlow/PyTorch):** Used for model training and dataset curation.
 
+## Running the Project
+
+**Server** (Python 3.9+, no packages needed) listens on port 8000 and stores its data in `Server/Pothole`:
+
+```
+python Server/server2.py
+```
+
+**Website** listens on port 5000. Set `FLASK_DEBUG=1` to debug it, on your own machine only:
+
+```
+pip install -r Website/requirements.txt
+python Website/website.py
+```
+
+**Android app:** open `App/android_app` in Android Studio, copy the lines from `local.properties.example` into `local.properties`, and fill in the server address, website address and Google Maps key. When your network changes, this is the only file to update.
+
+**Tests:** run `python -m unittest` inside `Server`, and `gradlew testDebugUnitTest` inside `App/android_app`.
+
 ## Getting Started (Conceptual - Future Development)
 
 While this project is currently in a conceptual/development phase, here's a glimpse of how users might interact with it in the future:

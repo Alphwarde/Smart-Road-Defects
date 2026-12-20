@@ -1,9 +1,22 @@
 <resources>
     <string name="app_name">Smart Pothole Detector</string>
+    <string name="app_title">Smart Pothole Detection System</string>
+    <string name="menu">Menu</string>
+    <string name="open_camera">Open Camera</string>
+    <string name="open_map">Open Map</string>
+    <string name="back">Back</string>
     <string-array name="spinner_items">
         <item>Menu</item>
         <item>Home</item>
         <item>Contact us</item>
         <item>About us</item>
     </string-array>
+    <string name="inference_time">%1$dms</string>
+    <string name="pothole_detected">Pothole detected</string>
+    <string name="pothole_nearby">Warning: %1$s pothole nearby!</string>
+    <string name="pothole_title">%1$s Pothole : %2$s , %3$s</string>
+    <string name="camera_permission_needed">Camera permission is needed to detect potholes</string>
+    <string name="location_permission_denied">Permission denied to access location</string>
+    <string name="potholes_unavailable">Could not load potholes from the server</string>
+    <string name="website_unavailable">Could not open the website</string>
 </resources>

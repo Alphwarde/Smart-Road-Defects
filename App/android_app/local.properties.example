@@ -1,0 +1,4 @@
+# Copy these lines into local.properties, next to sdk.dir, and fill them in.
+pothole.serverUrl=http://192.168.1.10:8000
+pothole.websiteUrl=http://192.168.1.10:5000
+pothole.mapsApiKey=

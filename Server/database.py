@@ -1,0 +1,80 @@
+"""SQLite storage. Every request opens its own short-lived connection."""
+import os
+import sqlite3
+from contextlib import contextmanager
+
+SCHEMA = '''
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY,
+    email         TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at    INTEGER NOT NULL
+);
+
+-- Only hashes of tokens and codes are stored, so a leaked database can't be used to sign in.
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS email_codes (
+    email      TEXT PRIMARY KEY,
+    code_hash  TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+    key       TEXT PRIMARY KEY,
+    count     INTEGER NOT NULL,
+    resets_at INTEGER NOT NULL
+);
+
+-- The photo and the readings arrive separately, so either may be missing for a while.
+-- user_id is empty for detections made before accounts existed.
+CREATE TABLE IF NOT EXISTS detections (
+    id            TEXT PRIMARY KEY,
+    user_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at    INTEGER NOT NULL,
+    latitude      REAL,
+    longitude     REAL,
+    max_accel     REAL,
+    max_gyro      REAL,
+    severity      TEXT,
+    accelerometer TEXT,
+    gyroscope     TEXT,
+    has_photo     INTEGER NOT NULL DEFAULT 0
+);
+'''
+
+
+class Database:
+    def __init__(self, data_dir):
+        self.photo_dir = os.path.join(data_dir, 'photos')
+        os.makedirs(self.photo_dir, exist_ok=True)
+        self.path = os.path.join(data_dir, 'potholes.db')
+        connection = sqlite3.connect(self.path)
+        connection.execute('PRAGMA journal_mode = WAL')
+        connection.executescript(SCHEMA)
+        connection.close()
+
+    def photo_path(self, detection_id):
+        return os.path.join(self.photo_dir, f'{detection_id}.jpg')
+
+    @contextmanager
+    def transaction(self):
+        """Commits on success and rolls back on any error. Writers wait for each other."""
+        connection = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        connection.row_factory = sqlite3.Row
+        try:
+            connection.execute('PRAGMA foreign_keys = ON')
+            connection.execute('BEGIN IMMEDIATE')
+            try:
+                yield connection
+            except BaseException:
+                connection.execute('ROLLBACK')
+                raise
+            connection.execute('COMMIT')
+        finally:
+            connection.close()

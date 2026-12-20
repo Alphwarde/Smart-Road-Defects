@@ -1,287 +1,113 @@
-"""Pothole collection server.
+"""Smart Road server.
 
-POST /upload    JSON or JPEG from the app (a Detection-ID header is required)
-GET  /potholes  one classified record per detection, used by the app's map
-GET  /          the raw logs, kept for older versions of the app
+POST   /codes        email a 6-digit code                     {email}
+POST   /codes/check  see if a code is right                   {email, code}
+POST   /accounts     sign up, or reset a password             {email, code, password}
+POST   /sessions     sign in                                  {email, password}
+DELETE /sessions     sign out
+POST   /upload       a detection's readings or JPEG photo (needs a Detection-ID header)
+GET    /potholes     every classified pothole (public)
+
+Signing up and signing in return a token. Signing out and uploading need it, sent as
+"Authorization: Bearer <token>".
 """
-import json
 import logging
-import math
 import os
-import re
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Pothole')
-GPS_LOG = 'consolidated_gps_log.txt'
-SENSORS = ('accelerometer', 'gyroscope')
-MAX_BODY_BYTES = 20 * 1024 * 1024
+from flask import Flask, jsonify, request
+from werkzeug.exceptions import HTTPException
 
-# Detection ids end up in file names, so anything that could leave DATA_DIR is refused.
-ID_PATTERN = re.compile(r'[A-Za-z0-9_-]{1,64}')
+import mailer
+from accounts import Accounts
+from database import Database
+from detections import Detections, check_id
+from errors import ApiError
 
-# Resting accelerometer reading (x, y, z) of a phone in its car mount.
-MOUNT_OFFSET = (0.0, 8.0, 3.5)
-SEVERE_ABOVE = 25
-MODERATE_ABOVE = 13
+DATA_DIR = os.environ.get('POTHOLE_DATA_DIR') or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), 'data'
+)
 
 
-def classify_pothole(max_accel, max_gyro):
-    reading = max(max_accel, max_gyro)
-    if reading > SEVERE_ABOVE:
-        return 'Severe'
-    if reading > MODERATE_ABOVE:
-        return 'Moderate'
-    return 'Minor'
+def json_body():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ApiError(400, 'Expected a JSON object')
+    return data
 
 
-def peak(sensor, sample):
-    """Largest absolute axis value, with the mount's resting position removed."""
-    offset = MOUNT_OFFSET if sensor == 'accelerometer' else (0.0, 0.0, 0.0)
-    return max(abs(value - rest) for value, rest in zip(sample, offset))
+def bearer_token():
+    scheme, _, token = request.headers.get('Authorization', '').partition(' ')
+    if scheme.lower() != 'bearer' or not token:
+        raise ApiError(401, 'Sign in first')
+    return token
 
 
-def finite(value):
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError('Numbers must be finite')
-    return number
+def create_app(data_dir=DATA_DIR, send_code=mailer.send_code):
+    app = Flask(__name__, static_folder=None)
+    app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
+    database = Database(data_dir)
+    accounts = Accounts(database, send_code)
+    detections = Detections(database)
 
+    @app.errorhandler(ApiError)
+    def api_error(error):
+        return jsonify(message=error.message), error.status
 
-def parse_location(latitude, longitude):
-    latitude, longitude = finite(latitude), finite(longitude)
-    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
-        raise ValueError('Coordinates out of range')
-    return latitude, longitude
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        return jsonify(message=error.name), error.code
 
-
-def parse_sample(sample):
-    x, y, z = sample
-    return finite(x), finite(y), finite(z)
-
-
-class PotholeStore:
-    """Append-only log files, plus an in-memory summary so reads stay cheap."""
-
-    def __init__(self, data_dir=DATA_DIR):
-        self.data_dir = data_dir
-        self._lock = threading.Lock()
-        self._locations = {}  # detection id -> (latitude, longitude)
-        self._peaks = {}      # detection id -> {sensor: peak reading}
-        os.makedirs(data_dir, exist_ok=True)
-        self._load()
-
-    def add_location(self, detection_id, latitude, longitude):
-        latitude, longitude = parse_location(latitude, longitude)
-        row = {'detection_id': detection_id, 'latitude': latitude, 'longitude': longitude}
-        with self._lock:
-            self._append(GPS_LOG, [row])
-            self._index_location(row)
-
-    def add_samples(self, detection_id, sensor, samples):
-        if sensor not in SENSORS:
-            raise ValueError('Invalid sensor data type')
-        rows = [
-            {'type': sensor, 'detection_id': detection_id, 'x': x, 'y': y, 'z': z}
-            for x, y, z in map(parse_sample, samples)
-        ]
-        with self._lock:
-            self._append(f'{sensor}_log_{detection_id}.txt', rows)
-            for row in rows:
-                self._index_sample(row)
-
-    def add_image(self, detection_id, data):
-        filename = f'{detection_id}.jpg'
-        with open(os.path.join(self.data_dir, filename), 'wb') as file:
-            file.write(data)
-        return filename
-
-    def potholes(self):
-        """Detections that have both a location and motion data."""
-        with self._lock:
-            located = [
-                (detection_id, location, dict(self._peaks[detection_id]))
-                for detection_id, location in self._locations.items()
-                if detection_id in self._peaks
-            ]
-        result = []
-        for detection_id, (latitude, longitude), peaks in located:
-            max_accel = peaks.get('accelerometer', 0.0)
-            max_gyro = peaks.get('gyroscope', 0.0)
-            image = f'{detection_id}.jpg'
-            result.append({
-                'detection_id': detection_id,
-                'latitude': latitude,
-                'longitude': longitude,
-                'severity': classify_pothole(max_accel, max_gyro),
-                'max_accel': max_accel,
-                'max_gyro': max_gyro,
-                'image': image if os.path.exists(os.path.join(self.data_dir, image)) else None,
-            })
-        return result
-
-    def raw_logs(self):
-        logs = {'gps_log': [], 'accelerometer_log': [], 'gyroscope_log': []}
-        with self._lock:
-            for name in sorted(os.listdir(self.data_dir)):
-                if name == GPS_LOG:
-                    logs['gps_log'].extend(self._read(name))
-                for sensor in SENSORS:
-                    if name.startswith(f'{sensor}_log_'):
-                        logs[f'{sensor}_log'].extend(self._read(name))
-        return logs
-
-    def _load(self):
-        logs = self.raw_logs()
-        indexers = {
-            'gps_log': self._index_location,
-            'accelerometer_log': self._index_sample,
-            'gyroscope_log': self._index_sample,
-        }
-        for name, index in indexers.items():
-            for row in logs[name]:
-                try:
-                    index(row)
-                except (KeyError, TypeError, ValueError) as error:
-                    logging.warning('Skipping malformed row %s: %r', row, error)
-
-    def _index_location(self, row):
-        # Older app versions kept sending the driver's position under the same id.
-        # The first one is where the pothole is.
-        location = parse_location(row['latitude'], row['longitude'])
-        self._locations.setdefault(str(row['detection_id']), location)
-
-    def _index_sample(self, row):
-        reading = peak(row['type'], parse_sample((row['x'], row['y'], row['z'])))
-        peaks = self._peaks.setdefault(str(row['detection_id']), {})
-        peaks[row['type']] = max(reading, peaks.get(row['type'], 0.0))
-
-    def _append(self, name, rows):
-        with open(os.path.join(self.data_dir, name), 'a', encoding='utf-8') as file:
-            file.writelines(json.dumps(row) + '\n' for row in rows)
-
-    def _read(self, name):
-        rows = []
-        with open(os.path.join(self.data_dir, name), encoding='utf-8') as file:
-            for line in file:
-                if not line.strip():
-                    continue
-                try:
-                    rows.append(json.loads(line))
-                except json.JSONDecodeError as error:
-                    logging.error('Bad JSON in %s: %s', name, error)
-        return rows
-
-
-class PotholeRequestHandler(BaseHTTPRequestHandler):
-    timeout = 30  # seconds without data before a stalled phone is dropped
-
-    @property
-    def store(self):
-        return self.server.store
-
-    def do_POST(self):
-        detection_id = self.headers.get('Detection-ID')
-        if detection_id is None:
-            return self.send_failure(400, 'Detection-ID header missing')
-        if not ID_PATTERN.fullmatch(detection_id):
-            return self.send_failure(400, 'Invalid Detection-ID')
-
-        handlers = {'application/json': self.save_json, 'image/jpeg': self.save_image}
-        save = handlers.get(self.headers.get_content_type())
-        if save is None:
-            return self.send_failure(400, 'Unsupported content type')
-
+    @app.post('/codes')
+    def request_code():
         try:
-            length = int(self.headers.get('Content-Length', 0))
-            if length <= 0:
-                raise ValueError('Empty body')
-            if length > MAX_BODY_BYTES:
-                return self.send_failure(413, 'Body too large')
-            body = self.rfile.read(length)
-            if len(body) != length:
-                raise ValueError('Incomplete body')
-            response = save(detection_id, body)
-        except (ValueError, TypeError, KeyError) as error:
-            logging.error('Rejected upload %s: %r', detection_id, error)
-            return self.send_failure(400, str(error))
-        except OSError:
-            logging.exception('Could not store upload %s', detection_id)
-            return self.send_failure(500, 'Server error')
-        self.send_json(200, {'status': 'success', **response})
+            accounts.request_code(json_body().get('email'), request.remote_addr)
+        except OSError:  # Includes every smtplib error.
+            logging.exception('Could not send a code')
+            raise ApiError(502, "The email couldn't be sent. Try again in a minute") from None
+        return jsonify({}), 202
 
-    def save_json(self, detection_id, body):
-        data = json.loads(body)
-        if not isinstance(data, dict):
-            raise ValueError('Invalid data format')
-        kind = data.get('type')
+    @app.post('/codes/check')
+    def check_code():
+        data = json_body()
+        accounts.check_code(data.get('email'), data.get('code'))
+        return jsonify({})
 
-        if kind == 'detection':
-            # One request per pothole: its location and every motion sample.
-            # Everything is parsed first, so a bad request stores nothing.
-            location = parse_location(data['latitude'], data['longitude'])
-            samples = {
-                sensor: [parse_sample(sample) for sample in data.get(sensor, [])]
-                for sensor in SENSORS
-            }
-            self.store.add_location(detection_id, *location)
-            for sensor, rows in samples.items():
-                if rows:
-                    self.store.add_samples(detection_id, sensor, rows)
-            return {'type': 'detection'}
+    @app.post('/accounts')
+    def set_password():
+        data = json_body()
+        token = accounts.set_password(data.get('email'), data.get('code'), data.get('password'))
+        return jsonify(token=token)
 
-        # One request per reading, sent by older versions of the app.
-        if 'latitude' in data and 'longitude' in data:
-            self.store.add_location(detection_id, data['latitude'], data['longitude'])
-            return {'type': 'gps'}
-        if kind is not None:
-            self.store.add_samples(detection_id, kind, [(data['x'], data['y'], data['z'])])
-            return {'type': kind}
-        raise ValueError('Invalid data format')
+    @app.post('/sessions')
+    def sign_in():
+        data = json_body()
+        token = accounts.sign_in(data.get('email'), data.get('password'), request.remote_addr)
+        return jsonify(token=token)
 
-    def save_image(self, detection_id, body):
-        return {'type': 'image', 'filename': self.store.add_image(detection_id, body)}
+    @app.delete('/sessions')
+    def sign_out():
+        accounts.sign_out(bearer_token())
+        return jsonify({})
 
-    def do_GET(self):
-        path = self.path.split('?', 1)[0]
-        try:
-            if path == '/potholes':
-                self.send_json(200, {'potholes': self.store.potholes()})
-            elif path == '/':
-                self.send_json(200, self.store.raw_logs())
-            else:
-                self.send_failure(404, 'Not found')
-        except OSError:
-            logging.exception('GET %s failed', path)
-            self.send_failure(500, 'Server error')
+    @app.post('/upload')
+    def upload():
+        user_id = accounts.user_id_for(bearer_token())
+        detection_id = check_id(request.headers.get('Detection-ID'))
+        if request.mimetype == 'image/jpeg':
+            detections.save_photo(detection_id, user_id, request.get_data())
+        else:
+            detections.save_readings(detection_id, user_id, json_body())
+        return jsonify({})
 
-    def send_failure(self, status, message):
-        self.send_json(status, {'status': 'error', 'message': message})
+    @app.get('/potholes')
+    def potholes():
+        return jsonify(potholes=detections.potholes())
 
-    def send_json(self, status, payload):
-        body = json.dumps(payload).encode()
-        self.send_response(status)
-        self.send_header('Content-Type', 'application/json')
-        self.send_header('Content-Length', str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-
-def create_server(port=8000, data_dir=DATA_DIR, host=''):
-    server = ThreadingHTTPServer((host, port), PotholeRequestHandler)
-    server.store = PotholeStore(data_dir)
-    return server
-
-
-def main():
-    logging.basicConfig(level=logging.INFO)
-    with create_server() as server:
-        logging.info('Server running on port %s', server.server_port)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            logging.info('Server stopped.')
+    return app
 
 
 if __name__ == '__main__':
-    main()
+    from waitress import serve
+
+    logging.basicConfig(level=logging.INFO)
+    serve(create_app(), host='0.0.0.0', port=8000, threads=8)

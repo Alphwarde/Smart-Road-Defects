@@ -1,111 +1,238 @@
 import json
-import logging
 import os
+import smtplib
 import tempfile
-import threading
 import unittest
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from concurrent.futures import ThreadPoolExecutor
+from unittest import mock
 
-from server2 import PotholeRequestHandler, PotholeStore, classify_pothole, create_server
+import accounts
+from database import Database
+from detections import Detections, classify
+from import_logs import import_logs
+from server2 import create_app
+
+EMAIL = 'driver@example.com'
+PASSWORD = 'correct horse'
+JPEG = b'\xff\xd8 photo'
+READINGS = {
+    'latitude': 31.9, 'longitude': 35.9,
+    'accelerometer': [[0, 8, 3.5], [-30, 8, 3.5]], 'gyroscope': [[1, -2, 0]],
+}
 
 
 class ServerTest(unittest.TestCase):
     def setUp(self):
-        logging.disable(logging.CRITICAL)
-        self.addCleanup(logging.disable, logging.NOTSET)
-        PotholeRequestHandler.log_message = lambda *args: None
-        self.dir = tempfile.TemporaryDirectory()
-        self.data_dir = os.path.join(self.dir.name, 'data')
-        self.server = create_server(0, self.data_dir, '127.0.0.1')
-        self.url = f'http://127.0.0.1:{self.server.server_port}'
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+        self.sent = []
+        self.app = create_app(folder.name, lambda email, code: self.sent.append((email, code)))
+        self.client = self.app.test_client()
+        self.clock = 1_800_000_000
+        patch = mock.patch.object(accounts, 'now', lambda: self.clock)
+        patch.start()
+        self.addCleanup(patch.stop)
 
-    def tearDown(self):
-        self.server.shutdown()
-        self.server.server_close()
-        self.dir.cleanup()
+    def post(self, path, status=200, **data):
+        response = self.client.post(path, json=data)
+        self.assertEqual(status, response.status_code, response.text)
+        self.assertIsInstance(response.json, dict)  # The app can't read anything else.
+        return response.json
 
-    def post(self, detection_id, body, content_type='application/json'):
-        data = body if isinstance(body, bytes) else json.dumps(body).encode()
-        headers = {'Content-Type': content_type, 'Detection-ID': detection_id}
-        with urlopen(Request(f'{self.url}/upload', data, headers)) as response:
-            return json.load(response)
+    def get_code(self, email=EMAIL):
+        self.clock += 61
+        self.post('/codes', 202, email=email)
+        return self.sent[-1][1]
 
-    def get(self, path):
-        with urlopen(self.url + path) as response:
-            return json.load(response)
+    def sign_up(self, email=EMAIL, password=PASSWORD):
+        code = self.get_code(email)
+        return self.post('/accounts', email=email, code=code, password=password)['token']
 
-    def assert_rejected(self, status, *args):
-        with self.assertRaises(HTTPError) as caught:
-            self.post(*args)
-        self.assertEqual(status, caught.exception.code)
-        caught.exception.close()
+    def upload(self, token, detection_id='a-1', data=None, status=200, photo=None):
+        headers = {'Detection-ID': detection_id}
+        if token:
+            headers['Authorization'] = f'Bearer {token}'
+        body = {'data': photo, 'content_type': 'image/jpeg'} if photo else {'json': data or READINGS}
+        response = self.client.post('/upload', headers=headers, **body)
+        self.assertEqual(status, response.status_code, response.text)
+        self.assertIsInstance(response.json, dict)
 
-    def test_batched_detection(self):
-        self.post('a-1', {
-            'type': 'detection', 'latitude': 31.9, 'longitude': 35.9,
-            'accelerometer': [[0, 8, 3.5], [-30, 8, 3.5]], 'gyroscope': [[1, -2, 0]],
-        })
-        self.post('a-1', b'jpeg', 'image/jpeg')
-        self.assertEqual([{
-            'detection_id': 'a-1', 'latitude': 31.9, 'longitude': 35.9, 'severity': 'Severe',
-            'max_accel': 30.0, 'max_gyro': 2.0, 'image': 'a-1.jpg',
-        }], self.get('/potholes')['potholes'])
+    def potholes(self):
+        return self.client.get('/potholes').json['potholes']
 
-    def test_older_app_protocol(self):
-        self.post('7', {'detection_id': '7', 'latitude': 1, 'longitude': 2})
-        self.post('7', {'detection_id': '7', 'latitude': 5, 'longitude': 6})
-        self.post('7', {'type': 'accelerometer', 'detection_id': '7', 'x': 0, 'y': 22, 'z': 3.5})
-        [pothole] = self.get('/potholes')['potholes']
-        self.assertEqual((1, 2, 'Moderate'),
-                         (pothole['latitude'], pothole['longitude'], pothole['severity']))
-        logs = self.get('/')
-        self.assertEqual(2, len(logs['gps_log']))
-        self.assertEqual(1, len(logs['accelerometer_log']))
-        self.assertEqual([], logs['gyroscope_log'])
+    # Accounts
 
-    def test_data_survives_restart_and_bad_rows(self):
-        self.post('x', {'type': 'detection', 'latitude': 1, 'longitude': 2, 'gyroscope': [[0, 0, 1]]})
-        with open(os.path.join(self.data_dir, 'consolidated_gps_log.txt'), 'a') as file:
-            file.write('not json\n{"latitude": 3}\n')
-        before = self.get('/potholes')['potholes']
-        self.assertEqual(1, len(before))
-        self.assertEqual(before, PotholeStore(self.data_dir).potholes())
+    def test_sign_up_then_sign_in_and_out(self):
+        self.upload(self.sign_up())
+        token = self.post('/sessions', email=' Driver@Example.com ', password=PASSWORD)['token']
+        self.upload(token)
+        response = self.client.delete('/sessions', headers={'Authorization': f'Bearer {token}'})
+        self.assertEqual({}, response.json)
+        self.upload(token, status=401)
 
-    def test_detection_without_motion_is_not_listed(self):
-        self.post('x', {'latitude': 1, 'longitude': 2})
-        self.assertEqual([], self.get('/potholes')['potholes'])
+    def test_reset_replaces_password_and_signs_out_other_devices(self):
+        old_token = self.sign_up()
+        new_token = self.sign_up(password='another password')
+        self.upload(old_token, status=401)
+        self.upload(new_token)
+        self.post('/sessions', 401, email=EMAIL, password=PASSWORD)
+        self.post('/sessions', email=EMAIL, password='another password')
 
-    def test_rejects_path_traversal(self):
-        self.assert_rejected(400, '../escaped', b'x', 'image/jpeg')
-        self.assertFalse(os.path.exists(os.path.join(self.dir.name, 'escaped.jpg')))
+    def test_checking_a_code_does_not_use_it_up(self):
+        code = self.get_code()
+        for _ in range(8):
+            self.post('/codes/check', email=EMAIL, code=code)
+        self.post('/accounts', email=EMAIL, code=code, password=PASSWORD)
+        self.post('/accounts', 400, email=EMAIL, code=code, password=PASSWORD)
 
-    def test_rejects_bad_input_without_storing_it(self):
-        location = {'type': 'detection', 'latitude': 1, 'longitude': 2}
-        for body in ({}, [], {'type': 'compass', 'x': 1, 'y': 1, 'z': 1}, b'{',
-                     {'latitude': 91, 'longitude': 0}, b'{"latitude": NaN, "longitude": 0}',
-                     {**location, 'gyroscope': [[1, 2]]}):
-            with self.subTest(body=body):
-                self.assert_rejected(400, 'x', body)
-        self.assert_rejected(400, 'x', b'x', 'text/plain')
-        self.assertEqual([], self.get('/')['gps_log'])
+    def test_code_stops_working_after_wrong_guesses(self):
+        code = self.get_code()
+        wrong = '000000' if code != '000000' else '111111'
+        for _ in range(5):
+            self.post('/codes/check', 400, email=EMAIL, code=wrong)
+        self.post('/accounts', 400, email=EMAIL, code=code, password=PASSWORD)
+
+    def test_code_expires_and_is_tied_to_its_email(self):
+        code = self.get_code()
+        self.post('/codes/check', 400, email='other@example.com', code=code)
+        self.clock += 600
+        self.post('/codes/check', 400, email=EMAIL, code=code)
+
+    def test_short_password_does_not_use_up_the_code(self):
+        code = self.get_code()
+        self.post('/accounts', 400, email=EMAIL, code=code, password='short')
+        self.post('/accounts', email=EMAIL, code=code, password=PASSWORD)
+
+    def test_codes_are_rate_limited(self):
+        self.get_code()
+        self.post('/codes', 429, email=EMAIL)
+        for _ in range(8):
+            self.get_code()
+        self.clock += 61
+        self.post('/codes', 202, email='other@example.com')
+
+    def test_one_address_cannot_email_everyone(self):
+        for number in range(20):
+            self.post('/codes', 202, email=f'person{number}@example.com')
+        self.post('/codes', 429, email='one-more@example.com')
+
+    def test_sign_in_is_rate_limited(self):
+        self.sign_up()
+        for _ in range(10):
+            self.post('/sessions', 401, email=EMAIL, password='wrong')
+        self.post('/sessions', 429, email=EMAIL, password=PASSWORD)
+        self.clock += 901
+        self.post('/sessions', email=EMAIL, password=PASSWORD)
+
+    def test_sign_in_does_not_reveal_accounts(self):
+        self.sign_up()
+        self.assertEqual(self.post('/sessions', 401, email=EMAIL, password='wrong'),
+                         self.post('/sessions', 401, email='nobody@example.com', password='wrong'))
+
+    def test_session_expires(self):
+        token = self.sign_up()
+        self.clock += 90 * 86400
+        self.upload(token, status=401)
+
+    def test_secrets_are_not_stored(self):
+        token = self.sign_up()
+        code = self.get_code()
+        with Database(self.folder).transaction() as db:
+            dump = '\n'.join(db.iterdump())
+        for secret in (PASSWORD, token, f"'{code}'"):
+            self.assertNotIn(secret, dump)
+
+    def test_failed_email_is_reported(self):
+        def fail(email, code):
+            raise smtplib.SMTPServerDisconnected('down')
+        client = create_app(self.folder, fail).test_client()
+        with self.assertLogs(level='ERROR'):
+            self.assertEqual(502, client.post('/codes', json={'email': EMAIL}).status_code)
+
+    def test_bad_account_input(self):
+        for email in ('', 'nope', 'a@b', None, 5, 'a b@example.com', 'a@example.com\nBcc: x@example.com'):
+            self.post('/codes', 400, email=email)
+        self.assertEqual(400, self.client.post('/codes', data='[]').status_code)
+        self.post('/sessions', 401, email=EMAIL, password=None)
+
+    # Detections
+
+    def test_uploads_need_an_account(self):
+        self.upload(None, status=401)
+        self.upload('made-up', status=401)
+        self.assertEqual([], self.potholes())
+
+    def test_readings_and_photo_in_either_order(self):
+        token = self.sign_up()
+        self.upload(token, 'photo-first', photo=JPEG)
+        self.assertEqual([], self.potholes())
+        self.upload(token, 'photo-first')
+        self.upload(token, 'photo-last')
+        self.upload(token, 'photo-last', photo=JPEG)
+        self.assertEqual({'photo-first', 'photo-last'}, {p['detection_id'] for p in self.potholes()})
+        pothole = self.potholes()[0]
+        self.assertEqual((31.9, 35.9, 'Severe', 30.0, 2.0), tuple(
+            pothole[key] for key in ('latitude', 'longitude', 'severity', 'max_accel', 'max_gyro')))
+        with open(os.path.join(self.folder, 'photos', 'photo-last.jpg'), 'rb') as file:
+            self.assertEqual(JPEG, file.read())
+
+    def test_public_list_does_not_say_who_reported(self):
+        self.upload(self.sign_up())
+        self.assertNotIn('user_id', self.potholes()[0])
+
+    def test_cannot_change_someone_elses_detection(self):
+        self.upload(self.sign_up())
+        other = self.sign_up('other@example.com')
+        self.upload(other, data={**READINGS, 'latitude': 0}, status=403)
+        self.upload(other, photo=JPEG, status=403)
+        self.assertEqual(31.9, self.potholes()[0]['latitude'])
+
+    def test_bad_uploads(self):
+        token = self.sign_up()
+        for detection_id in ('../escaped', '', 'a' * 65):
+            self.upload(token, detection_id, photo=JPEG, status=400)
+        for change in ({'latitude': 91}, {'longitude': '35'}, {'latitude': None}, {'gyroscope': [[1, 2]]},
+                       {'accelerometer': 'x'}, {'accelerometer': [[1, 2, True]]}):
+            with self.subTest(change=change):
+                self.upload(token, data={**READINGS, **change}, status=400)
+        self.upload(token, photo=b'not a jpeg', status=400)
+        with Database(self.folder).transaction() as db:
+            self.assertEqual(0, db.execute('SELECT COUNT(*) FROM detections').fetchone()[0])
 
     def test_concurrent_uploads(self):
-        def upload(number):
-            self.post(f'd{number}', {'type': 'detection', 'latitude': 1, 'longitude': 2,
-                                     'accelerometer': [[0, 0, 0]] * 50})
-        threads = [threading.Thread(target=upload, args=(n,)) for n in range(20)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
-        self.assertEqual(20, len(self.get('/potholes')['potholes']))
-        self.assertEqual(1000, len(self.get('/')['accelerometer_log']))
+        token = self.sign_up()
+        headers = {'Authorization': f'Bearer {token}'}
+
+        def send(number):
+            return self.app.test_client().post(
+                '/upload', json=READINGS, headers={**headers, 'Detection-ID': f'd{number}'}).status_code
+        with ThreadPoolExecutor(10) as pool:
+            self.assertEqual({200}, set(pool.map(send, range(40))))
+        self.assertEqual(40, len(self.potholes()))
 
     def test_severity_thresholds(self):
         self.assertEqual(['Minor', 'Moderate', 'Moderate', 'Severe'],
-                         [classify_pothole(value, 0) for value in (13, 13.1, 25, 25.1)])
+                         [classify(value, 0) for value in (13, 13.1, 25, 25.1)])
+
+    def test_import_old_logs(self):
+        old = os.path.join(self.folder, 'old')
+        os.mkdir(old)
+
+        def write(name, *rows):
+            with open(os.path.join(old, name), 'w') as file:
+                file.writelines(json.dumps(row) + '\n' for row in rows)
+                file.write('broken\n')
+        write('consolidated_gps_log.txt', {'detection_id': '7', 'latitude': 1, 'longitude': 2},
+              {'detection_id': '7', 'latitude': 5, 'longitude': 6}, {'detection_id': '8', 'latitude': 999})
+        write('accelerometer_log_7.txt', {'x': 0, 'y': 22, 'z': 3.5})
+        with open(os.path.join(old, '7.jpg'), 'wb') as file:
+            file.write(JPEG)
+        database = Database(self.folder)
+        with mock.patch('builtins.print'):
+            self.assertEqual([1, 0], [import_logs(old, database), import_logs(old, database)])
+        [pothole] = Detections(database).potholes()
+        self.assertEqual((1, 'Moderate'), (pothole['latitude'], pothole['severity']))
 
 
 if __name__ == '__main__':

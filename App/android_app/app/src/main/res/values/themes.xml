@@ -6,4 +6,18 @@
     </style>
 
     <style name="Theme.YOLOv8TfLite" parent="Base.Theme.YOLOv8TfLite" />
+
+    <style name="ThemeOverlay.Account" parent="">
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+    </style>
+
+    <style name="Widget.Account.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">4dp</item>
+    </style>
+
+    <style name="Widget.Account.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">4dp</item>
+        <item name="strokeColor">@color/brand_orange</item>
+    </style>
 </resources>

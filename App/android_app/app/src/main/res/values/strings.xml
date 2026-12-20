@@ -10,6 +10,7 @@
         <item>Home</item>
         <item>Contact us</item>
         <item>About us</item>
+        <item>Sign out</item>
     </string-array>
     <string name="inference_time">%1$dms</string>
     <string name="pothole_detected">Pothole detected</string>
@@ -19,4 +20,22 @@
     <string name="location_permission_denied">Permission denied to access location</string>
     <string name="potholes_unavailable">Could not load potholes from the server</string>
     <string name="website_unavailable">Could not open the website</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="remember_me">Remember me</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="have_account">Already have an account? Sign In</string>
+    <string name="enter_email">Enter your email address</string>
+    <string name="enter_code">Enter the code we emailed you</string>
+    <string name="code">6-digit code</string>
+    <string name="resend_code">Resend code</string>
+    <string name="set_new_password">Set a new password</string>
+    <string name="next">Next</string>
+    <string name="confirm">Confirm</string>
+    <string name="password_too_short">Use at least 8 characters</string>
+    <string name="passwords_differ">The passwords don\'t match</string>
+    <string name="server_unreachable">Can\'t reach the server. Check your connection and try again</string>
 </resources>

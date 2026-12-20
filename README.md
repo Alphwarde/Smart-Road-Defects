@@ -99,11 +99,25 @@ The Smart Road Defects Detection System operates through a user-friendly mobile 
 
 ## Running the Project
 
-**Server** (Python 3.9+, no packages needed) listens on port 8000 and stores its data in `Server/Pothole`:
+**Server** (Python 3.10+) listens on port 8000. It keeps its SQLite database and photos in `Server/data`, or in `POTHOLE_DATA_DIR` if you set it:
 
 ```
+pip install -r Server/requirements.txt
 python Server/server2.py
 ```
+
+Accounts are confirmed with a code sent by email. Set these environment variables to send real emails; without `SMTP_HOST`, the code is printed in the server's window instead, which is only meant for development:
+
+| Variable | Example |
+| --- | --- |
+| `SMTP_HOST` | `smtp.example.com` |
+| `SMTP_PORT` | `587` (the default; must support STARTTLS) |
+| `SMTP_USER`, `SMTP_PASSWORD` | the mailbox's sign-in |
+| `MAIL_FROM` | `no-reply@example.com` (defaults to `SMTP_USER`) |
+
+Detections saved by the earlier, text-file version can be copied into the database with `python Server/import_logs.py`.
+
+Passwords and locations are sent to the server, so put it behind HTTPS before anyone outside your own network uses it.
 
 **Website** listens on port 5000. Set `FLASK_DEBUG=1` to debug it, on your own machine only:
 

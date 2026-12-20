@@ -179,6 +179,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onError(e: ImageCaptureException) {
                     Log.e(TAG, "Photo capture failed", e)
+                    photo.delete()
                 }
             }
         )

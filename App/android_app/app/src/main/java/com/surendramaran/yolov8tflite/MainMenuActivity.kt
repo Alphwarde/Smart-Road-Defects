@@ -29,14 +29,31 @@ class MainMenuActivity : AppCompatActivity() {
             ArrayAdapter.createFromResource(this, R.array.spinner_items, R.layout.spinner_item)
         binding.menuSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                // Position 0 is the "Menu" title. Going back to it lets the same page be reopened.
-                val page = WEBSITE_PAGES.getOrNull(position - 1) ?: return
+                // Position 0 is the "Menu" title. Going back to it lets the same item be reused.
+                if (position == 0) return
                 parent.setSelection(0)
-                openWebsite(page)
+                val page = WEBSITE_PAGES.getOrNull(position - 1)
+                if (page != null) openWebsite(page) else signOut()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) = Unit
         }
+    }
+
+    /** Also runs on return from another screen, where the server may have ended the session. */
+    override fun onStart() {
+        super.onStart()
+        if (!Session.isSignedIn) openSignIn()
+    }
+
+    private fun signOut() {
+        PotholeApi.signOut()
+        openSignIn()
+    }
+
+    private fun openSignIn() {
+        startActivity(Intent(this, AccountActivity::class.java))
+        finish()
     }
 
     private fun openWebsite(page: String) {
@@ -48,7 +65,7 @@ class MainMenuActivity : AppCompatActivity() {
     }
 
     private companion object {
-        /** Same order as R.array.spinner_items, after its title. */
+        /** Same order as R.array.spinner_items, between its title and "Sign out". */
         val WEBSITE_PAGES = listOf("/", "/contact", "/team")
     }
 }

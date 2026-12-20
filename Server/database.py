@@ -46,6 +46,16 @@ CREATE TABLE IF NOT EXISTS detections (
     gyroscope     TEXT,
     has_photo     INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS detections_by_place ON detections (latitude, longitude);
+
+-- The street each pothole is on, as a JSON list of stretches. The list is empty if there is none.
+CREATE TABLE IF NOT EXISTS pothole_streets (
+    detection_id TEXT PRIMARY KEY REFERENCES detections(id) ON DELETE CASCADE,
+    name         TEXT,
+    way_id       INTEGER,
+    shapes       TEXT NOT NULL
+);
 '''
 
 

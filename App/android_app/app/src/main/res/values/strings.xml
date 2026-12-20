@@ -4,6 +4,31 @@
     <string name="menu">Menu</string>
     <string name="open_camera">Open Camera</string>
     <string name="open_map">Open Map</string>
+    <string name="navigate">Navigate</string>
+    <string name="where_to">Where to?</string>
+    <string name="my_location">My location</string>
+    <string name="dropped_pin">Dropped pin</string>
+    <string name="no_places">No places found</string>
+    <string name="waiting_for_location">Still finding your location. Try again in a moment</string>
+    <string name="road_good">Few or no reports</string>
+    <string name="road_fair">Some potholes</string>
+    <string name="road_poor">Many potholes</string>
+    <string name="route_healthiest">Healthiest road</string>
+    <string name="route_summary">%1$s  ·  %2$s</string>
+    <plurals name="pothole_count">
+        <item quantity="one">%1$d pothole reported</item>
+        <item quantity="other">%1$d potholes reported</item>
+    </plurals>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="meters">%1$d m</string>
+    <string name="kilometers">%1$.1f km</string>
+    <string name="step_in">In %1$s</string>
+    <string name="rerouting">Finding a new route…</string>
+    <string name="pothole_ahead">Pothole in %1$s</string>
+    <string name="arrived">You have arrived</string>
     <string name="back">Back</string>
     <string-array name="spinner_items">
         <item>Menu</item>

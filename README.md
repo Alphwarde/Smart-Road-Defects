@@ -130,6 +130,49 @@ python Website/website.py
 
 **Tests:** run `python -m unittest` inside `Server`, and `gradlew testDebugUnitTest` inside `App/android_app`.
 
+## Navigation and Road Health
+
+**Navigate** in the app's menu opens a map where streets are coloured by how many separate potholes were reported per kilometre:
+
+| Colour | Potholes per km | |
+| --- | --- | --- |
+| Blue | under 3 | few, or none reported |
+| Yellow | 3 to 7 | some |
+| Red | 7 or more | many |
+
+Reports within 15 metres of each other count as one pothole, and density is measured over about 500 metres. Streets nobody has reported on have no colour. On a route they are blue, which means "no reports", not "checked and smooth".
+
+For a destination, the app compares up to three routes and suggests the one with the fewest potholes, as long as it takes at most 25% plus 3 minutes longer than the fastest. The limits are at the top of `Server/roads.py`.
+
+The map needs no key. It uses free services built on OpenStreetMap: OpenFreeMap for the map, and, through our server, Valhalla for routes and Photon for search. They receive the places and routes people ask for, but not who asked. The public servers only allow light use, so host your own before releasing the app and set `ROUTER_URL` and `PLACES_URL` on the server.
+
+## The Pothole Model
+
+The app runs `potholes_yolo26n.tflite`, a YOLO26n model trained on 5,492 road photos (2,197 of them with potholes) from Japan, India, the Czech Republic and the United States. On 1,278 photos kept out of training, half of them with potholes:
+
+| | Previous model (confidence 0.30) | This model (confidence 0.25) |
+| --- | --- | --- |
+| AP50 | 0.077 | 0.507 |
+| Potholes found | 17% | 44% |
+| Reports that are right | 22% | 63% |
+| False alarms on photos without potholes | 24% | 5% |
+
+It has not been measured on Jordanian roads.
+
+To train it again, download the country zips of [RDD2022](https://doi.org/10.6084/m9.figshare.21431547) and, inside `Tools/model`:
+
+```
+pip install -r requirements.txt ultralytics==8.4.250
+python prepare.py folder Japan.zip India.zip Czech.zip United_States.zip
+python train.py folder/data.yaml results
+yolo export model=results/yolo26n-640/weights/best.pt format=litert end2end=False
+python evaluate.py best.tflite Japan.zip India.zip Czech.zip United_States.zip
+```
+
+Training needs an NVIDIA GPU with a CUDA build of PyTorch, and the export step only works on Linux or macOS (WSL is fine). `potholes_yolo26n.pt` holds the trained weights, to export again or train further.
+
+The photos are from RDD2022 (Arya et al.), licensed CC BY-SA 4.0. The model is made with Ultralytics YOLO, licensed AGPL-3.0.
+
 ## Getting Started (Conceptual - Future Development)
 
 While this project is currently in a conceptual/development phase, here's a glimpse of how users might interact with it in the future:

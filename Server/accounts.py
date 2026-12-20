@@ -49,9 +49,9 @@ class Accounts:
 
     def request_code(self, email, address):
         email = clean_email(email)
-        self._limit(f'code-address:{address}', 20, HOUR)
-        self._limit(f'code-wait:{email}', 1, MINUTE, 'Wait a minute before asking for another code')
-        self._limit(f'code-day:{email}', 10, DAY)
+        self.limit(f'code-address:{address}', 20, HOUR)
+        self.limit(f'code-wait:{email}', 1, MINUTE, 'Wait a minute before asking for another code')
+        self.limit(f'code-day:{email}', 10, DAY)
 
         code = f'{secrets.randbelow(1_000_000):06}'
         with self.database.transaction() as db:
@@ -85,8 +85,8 @@ class Accounts:
 
     def sign_in(self, email, password, address):
         email = clean_email(email)
-        self._limit(f'sign-in:{address}:{email}', 10, 15 * MINUTE)
-        self._limit(f'sign-in-address:{address}', 100, 15 * MINUTE)
+        self.limit(f'sign-in:{address}:{email}', 10, 15 * MINUTE)
+        self.limit(f'sign-in-address:{address}', 100, 15 * MINUTE)
         with self.database.transaction() as db:
             user = db.execute('SELECT * FROM users WHERE email = ?', (email,)).fetchone()
 
@@ -138,7 +138,7 @@ class Accounts:
         if not valid:
             raise ApiError(400, 'That code is wrong or has expired')
 
-    def _limit(self, key, count, seconds, message='Too many attempts. Try again later'):
+    def limit(self, key, count, seconds, message='Too many attempts. Try again later'):
         with self.database.transaction() as db:
             db.execute('DELETE FROM rate_limits WHERE resets_at <= ?', (now(),))
             used = db.execute(

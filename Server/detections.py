@@ -66,6 +66,7 @@ class Detections:
         max_accel, max_gyro = peak(accelerometer, MOUNT_OFFSET), peak(gyroscope, NO_OFFSET)
         with self.database.transaction() as db:
             self._claim(db, detection_id, user_id, created_at)
+            db.execute('DELETE FROM pothole_streets WHERE detection_id = ?', (detection_id,))
             db.execute(
                 '''UPDATE detections SET latitude = ?, longitude = ?, max_accel = ?, max_gyro = ?,
                    severity = ?, accelerometer = ?, gyroscope = ? WHERE id = ?''',

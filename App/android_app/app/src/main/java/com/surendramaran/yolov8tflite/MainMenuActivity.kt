@@ -24,6 +24,9 @@ class MainMenuActivity : AppCompatActivity() {
         binding.btnOpenMap.setOnClickListener {
             startActivity(Intent(this, MapActivity::class.java))
         }
+        binding.btnNavigate.setOnClickListener {
+            startActivity(Intent(this, NavigationActivity::class.java))
+        }
 
         binding.menuSpinner.adapter =
             ArrayAdapter.createFromResource(this, R.array.spinner_items, R.layout.spinner_item)

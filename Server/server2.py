@@ -7,9 +7,13 @@ POST   /sessions     sign in                                  {email, password}
 DELETE /sessions     sign out
 POST   /upload       a detection's readings or JPEG photo (needs a Detection-ID header)
 GET    /potholes     every classified pothole (public)
+POST   /places       search for a destination                 {query, near?}
+POST   /routes       routes and the health of their roads     {from, to}
+POST   /streets      streets with potholes in an area         {south, west, north, east}
 
-Signing up and signing in return a token. Signing out and uploading need it, sent as
-"Authorization: Bearer <token>".
+Places are [latitude, longitude]. Road health is "good", "fair" or "poor".
+Signing up and signing in return a token. Signing out, uploading and the last three need it,
+sent as "Authorization: Bearer <token>".
 """
 import logging
 import os
@@ -20,12 +24,17 @@ from werkzeug.exceptions import HTTPException
 import mailer
 from accounts import Accounts
 from database import Database
-from detections import Detections, check_id
+from detections import Detections, check_id, number
 from errors import ApiError
+from maps import MapService
+from roads import Roads
 
 DATA_DIR = os.environ.get('POTHOLE_DATA_DIR') or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), 'data'
 )
+
+
+MAP_REQUESTS_PER_MINUTE = 60  # For each account.
 
 
 def json_body():
@@ -42,12 +51,25 @@ def bearer_token():
     return token
 
 
-def create_app(data_dir=DATA_DIR, send_code=mailer.send_code):
+def place(value):
+    if not isinstance(value, list) or len(value) != 2:
+        raise ApiError(400, 'A place needs a latitude and a longitude')
+    return number(value[0], 90), number(value[1], 180)
+
+
+def create_app(data_dir=DATA_DIR, send_code=mailer.send_code, maps=None):
     app = Flask(__name__, static_folder=None)
     app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
     database = Database(data_dir)
     accounts = Accounts(database, send_code)
     detections = Detections(database)
+    maps = maps or MapService()
+    roads = Roads(database, maps)
+
+    def map_request():
+        user_id = accounts.user_id_for(bearer_token())
+        accounts.limit(f'maps:{user_id}', MAP_REQUESTS_PER_MINUTE, 60)
+        return json_body()
 
     @app.errorhandler(ApiError)
     def api_error(error):
@@ -102,6 +124,27 @@ def create_app(data_dir=DATA_DIR, send_code=mailer.send_code):
     @app.get('/potholes')
     def potholes():
         return jsonify(potholes=detections.potholes())
+
+    @app.post('/places')
+    def places():
+        data = map_request()
+        query = data.get('query')
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
+            raise ApiError(400, 'Type a place to search for')
+        near = place(data['near']) if data.get('near') else None
+        return jsonify(places=maps.places(query.strip(), near))
+
+    @app.post('/routes')
+    def routes():
+        data = map_request()
+        return jsonify(routes=roads.routes(place(data.get('from')), place(data.get('to'))))
+
+    @app.post('/streets')
+    def streets():
+        data = map_request()
+        (south, west), (north, east) = place([data.get('south'), data.get('west')]), place(
+            [data.get('north'), data.get('east')])
+        return jsonify(streets=roads.streets(south, west, north, east))
 
     return app
 

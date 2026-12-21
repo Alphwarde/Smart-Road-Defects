@@ -216,11 +216,13 @@ We welcome contributions to this project in the future!  If you are interested i
 
 ## License
 
-This project is currently under [Your License - e.g., MIT License]. See the [LICENSE](LICENSE) file for more details.
+This project is currently under 
+Apache License 2.0
+. See the [LICENSE](LICENSE) file for more details.
 
 ## Contact & Support
 
-For any questions, feedback, or inquiries, please contact us at: [Your Project Email Address]
+For any questions, feedback, or inquiries, please contact us at: Hashemax16@gmail.com 
 
 ---
 

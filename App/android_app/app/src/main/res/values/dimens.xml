@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="button_corner">4dp</dimen>
+    <dimen name="card_corner">8dp</dimen>
+    <dimen name="field_corner">8dp</dimen>
+</resources>

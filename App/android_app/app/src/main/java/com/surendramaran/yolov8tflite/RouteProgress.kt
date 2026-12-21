@@ -9,8 +9,6 @@ data class Progress(
     val secondsLeft: Int,
     val instruction: String,
     val toInstruction: Int,
-    /** Distance to the next pothole, or null when none is close. */
-    val toPothole: Int?,
     val offRoute: Boolean,
     val arrived: Boolean
 )
@@ -47,9 +45,6 @@ class RouteProgress(private val route: RoadRoute) {
             secondsLeft = (route.seconds * share).toInt(),
             instruction = next.instruction,
             toInstruction = (next.meters - position).toInt().coerceAtLeast(0),
-            toPothole = route.potholeMeters.firstOrNull { it >= position }
-                ?.let { (it - position).toInt() }
-                ?.takeIf { it <= WARNING_METERS },
             offRoute = strayFixes >= STRAY_FIXES,
             arrived = strayFixes == 0 && remaining <= ARRIVED_METERS
         )
@@ -79,16 +74,16 @@ class RouteProgress(private val route: RoadRoute) {
         const val LOOK_AHEAD = 500.0
         const val STRAY_METERS = 50.0
         const val STRAY_FIXES = 4
-        const val WARNING_METERS = 150
         const val ARRIVED_METERS = 30.0
-        const val DEGREE_METERS = 111_195.0
-
-        fun distance(a: GeoPoint, b: GeoPoint) = offset(a, b).let { (x, y) -> hypot(x, y) }
-
-        /** Metres east and north. Accurate enough over the short distances used here. */
-        fun offset(origin: GeoPoint, point: GeoPoint) = Pair(
-            (point.longitude - origin.longitude) * DEGREE_METERS * cos(Math.toRadians(origin.latitude)),
-            (point.latitude - origin.latitude) * DEGREE_METERS
-        )
     }
 }
+
+private const val DEGREE_METERS = 111_195.0
+
+fun distance(a: GeoPoint, b: GeoPoint) = offset(a, b).let { (x, y) -> hypot(x, y) }
+
+/** Metres east and north. Accurate enough over the short distances used here. */
+fun offset(origin: GeoPoint, point: GeoPoint) = Pair(
+    (point.longitude - origin.longitude) * DEGREE_METERS * cos(Math.toRadians(origin.latitude)),
+    (point.latitude - origin.latitude) * DEGREE_METERS
+)

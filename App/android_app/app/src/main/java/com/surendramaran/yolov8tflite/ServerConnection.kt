@@ -15,19 +15,29 @@ class ServerException(val status: Int, message: String) : IOException(message)
 object ServerConnection {
     private const val TIMEOUT_MILLIS = 20_000
 
-    fun get(path: String): JSONObject = request("GET", path)
+    fun get(path: String, token: String? = null): JSONObject = request("GET", path, token)
 
     fun delete(path: String, token: String): JSONObject = request("DELETE", path, token)
+
+    fun put(path: String, body: JSONObject, token: String): JSONObject = send("PUT", path, body, token)
 
     fun post(
         path: String,
         body: JSONObject,
         token: String? = null,
         headers: Map<String, String> = emptyMap()
+    ): JSONObject = send("POST", path, body, token, headers)
+
+    private fun send(
+        method: String,
+        path: String,
+        body: JSONObject,
+        token: String?,
+        headers: Map<String, String> = emptyMap()
     ): JSONObject {
         val bytes = body.toString().toByteArray()
         return request(
-            "POST", path, token, headers + ("Content-Type" to "application/json"),
+            method, path, token, headers + ("Content-Type" to "application/json"),
             bytes.size.toLong(), bytes.inputStream()
         )
     }

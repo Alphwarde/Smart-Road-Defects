@@ -1,11 +1,56 @@
 <resources>
-    <string name="app_name">Smart Pothole Detector</string>
-    <string name="app_title">Smart Pothole Detection System</string>
-    <string name="menu">Menu</string>
-    <string name="open_camera">Open Camera</string>
-    <string name="open_map">Open Map</string>
-    <string name="navigate">Navigate</string>
-    <string name="where_to">Where to?</string>
+    <string name="app_name">Smart Road Defects</string>
+    <string name="home">Home</string>
+    <string name="vehicles">Vehicles</string>
+    <string name="map">Map</string>
+    <string name="settings">Settings</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="potholes_avoided">Potholes avoided</string>
+    <string name="money_saved">Estimated Money Saved</string>
+    <string name="potholes_detected">Potholes Detected</string>
+    <string name="money">%1$s JDs</string>
+    <string name="my_vehicle">My vehicle</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="disconnecting">Disconnecting…</string>
+    <string name="connect_hint">Detect and avoid potholes by connecting</string>
+    <string name="current_car">Current Car: %1$s</string>
+    <string name="vehicle_list">Vehicle list</string>
+    <string name="add_new_vehicle">Add a new vehicle</string>
+    <string name="vehicle_options">Options for this vehicle</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="new_vehicle">New Vehicle</string>
+    <string name="vehicle_info">Vehicle info</string>
+    <string name="select_make">Select Car Make</string>
+    <string name="select_model">Select Model</string>
+    <string name="add_vehicle">Add vehicle</string>
+    <string name="save">Save</string>
+    <string name="other">Other</string>
+    <string name="step_vehicle">1.Vehicle info</string>
+    <string name="step_extra">2.Extra info</string>
+    <string name="passengers">Avg passenger/ride</string>
+    <string name="fewer">Fewer passengers</string>
+    <string name="more">More passengers</string>
+    <string name="daily_distance">Avg distance traveled daily</string>
+    <string name="choose_option">Choose an option</string>
+    <string name="city">City</string>
+    <string name="next">Next</string>
+    <string name="complete">Complete</string>
+    <string name="choose_vehicle_first">Choose the make, model and year first</string>
+    <string name="choose_both_first">Choose a distance and a city first</string>
+    <string name="personal_information">Personal Information</string>
+    <string name="language">Language</string>
+    <string name="faqs">FAQs</string>
+    <string name="terms">Terms of use</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="saved">Saved</string>
+    <string name="starting_location">Starting Location</string>
+    <string name="destination">Destination</string>
+    <string name="set_on_map">Set on map</string>
+    <string name="tap_map">Tap the place on the map</string>
+    <string name="recent">Recent</string>
     <string name="my_location">My location</string>
     <string name="dropped_pin">Dropped pin</string>
     <string name="no_places">No places found</string>
@@ -15,36 +60,27 @@
     <string name="road_poor">Many potholes</string>
     <string name="route_healthiest">Healthiest road</string>
     <string name="route_summary">%1$s  ·  %2$s</string>
-    <plurals name="pothole_count">
-        <item quantity="one">%1$d pothole reported</item>
-        <item quantity="other">%1$d potholes reported</item>
-    </plurals>
     <string name="start">Start</string>
-    <string name="end">End</string>
-    <string name="minutes">%1$d min</string>
-    <string name="hours_minutes">%1$d h %2$d min</string>
-    <string name="meters">%1$d m</string>
-    <string name="kilometers">%1$.1f km</string>
+    <string name="minutes">%1$s min</string>
+    <string name="hours_minutes">%1$s h %2$s min</string>
+    <string name="meters">%1$s m</string>
+    <string name="kilometers">%1$s km</string>
     <string name="step_in">In %1$s</string>
     <string name="rerouting">Finding a new route…</string>
-    <string name="pothole_ahead">Pothole in %1$s</string>
     <string name="arrived">You have arrived</string>
     <string name="back">Back</string>
-    <string-array name="spinner_items">
-        <item>Menu</item>
-        <item>Home</item>
-        <item>Contact us</item>
-        <item>About us</item>
-        <item>Sign out</item>
-    </string-array>
-    <string name="inference_time">%1$dms</string>
+    <string name="view_map">View Map</string>
+    <string name="sound">Warning sound</string>
+    <string name="severe">Dangerous</string>
+    <string name="moderate">Moderate</string>
+    <string name="minor">Minor</string>
+    <string name="pothole_ahead">Pothole ahead: %1$s meters away</string>
     <string name="pothole_detected">Pothole detected</string>
-    <string name="pothole_nearby">Warning: %1$s pothole nearby!</string>
-    <string name="pothole_title">%1$s Pothole : %2$s , %3$s</string>
+    <string name="classifying">Classifying…</string>
+    <string name="classification">Classification: %1$s</string>
     <string name="camera_permission_needed">Camera permission is needed to detect potholes</string>
-    <string name="location_permission_denied">Permission denied to access location</string>
+    <string name="location_permission_denied">Location permission is needed for this</string>
     <string name="potholes_unavailable">Could not load potholes from the server</string>
-    <string name="website_unavailable">Could not open the website</string>
     <string name="sign_in">Sign In</string>
     <string name="sign_up">Sign Up</string>
     <string name="email">Email</string>
@@ -52,15 +88,43 @@
     <string name="confirm_password">Confirm Password</string>
     <string name="remember_me">Remember me</string>
     <string name="forgot_password">Forgot Password?</string>
-    <string name="have_account">Already have an account? Sign In</string>
+    <string name="have_account">Already have an account? <font color="#FF8A24">Sign In</font></string>
     <string name="enter_email">Enter your email address</string>
-    <string name="enter_code">Enter the code we emailed you</string>
-    <string name="code">6-digit code</string>
-    <string name="resend_code">Resend code</string>
+    <string name="enter_code">Enter OTP received on Email</string>
+    <string name="code">OTP</string>
+    <string name="resend_code">Didn\'t receive a code? <font color="#FF8A24">Resend</font></string>
     <string name="set_new_password">Set a new password</string>
-    <string name="next">Next</string>
     <string name="confirm">Confirm</string>
     <string name="password_too_short">Use at least 8 characters</string>
     <string name="passwords_differ">The passwords don\'t match</string>
     <string name="server_unreachable">Can\'t reach the server. Check your connection and try again</string>
+    <string name="app_title_lines">Smart Road\nDefects Detection\nSystem</string>
+    <string name="faqs_text"><b>How does it find potholes?</b>\nPress Connect with the phone in its car mount, facing the road. The camera looks for potholes while you drive, and the motion sensors judge how bad each one is.\n\n<b>When does it warn me?</b>\nAbout 10 seconds before a pothole that someone has reported. When you drive slowly, at least 100 meters before a dangerous one, 50 before a moderate one and 30 before a minor one.\n\n<b>What do the colours on the map mean?</b>\nBlue streets have few or no reported potholes for their length, yellow ones have some and red ones have many. Zoom in to see each pothole: red is dangerous, yellow is moderate and blue is minor.\n\n<b>How is the money saved worked out?</b>\nIt is a rough estimate: a fixed amount for every pothole you were warned about and then passed.\n\n<b>Can I use another app while driving?</b>\nYes, on Android 8 or newer. Leave the app while connected and the camera continues in a small window.</string>
+    <string name="terms_text">Keep your attention on the road. Warnings can be late, wrong or missing, so never rely on them alone.\n\nWhen a pothole is found, the app sends its photo, location and motion readings to our server, linked to your account. Its location and severity are shown to other drivers, without your name.\n\nPlaces you search for and routes you ask for go through our server to map services, without your account details.</string>
+    <plurals name="pothole_count">
+        <item quantity="one">%1$s pothole reported</item>
+        <item quantity="other">%1$s potholes reported</item>
+    </plurals>
+    <!-- Same order as in Profiles.kt. -->
+    <string-array name="distances">
+        <item>0-10 KM</item>
+        <item>11-30 KM</item>
+        <item>31-60 KM</item>
+        <item>61-120 KM</item>
+        <item>120+ KM</item>
+    </string-array>
+    <string-array name="cities">
+        <item>Amman</item>
+        <item>Zarqa</item>
+        <item>Irbid</item>
+        <item>Aqaba</item>
+        <item>Salt</item>
+        <item>Madaba</item>
+        <item>Mafraq</item>
+        <item>Jerash</item>
+        <item>Ajloun</item>
+        <item>Karak</item>
+        <item>Tafilah</item>
+        <item>Ma\'an</item>
+    </string-array>
 </resources>

@@ -13,31 +13,43 @@ import androidx.core.content.ContextCompat
 class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private var boxes = emptyList<BoundingBox>()
+    private var frameAspect = 1f
     private val textBounds = Rect()
 
     private val boxPaint = Paint().apply {
-        color = ContextCompat.getColor(context, R.color.bounding_box_color)
+        color = ContextCompat.getColor(context, R.color.brand_orange)
         strokeWidth = 8f
         style = Paint.Style.STROKE
     }
-    private val textBackgroundPaint = Paint().apply { color = Color.BLACK }
+    private val textBackgroundPaint = Paint().apply {
+        color = ContextCompat.getColor(context, R.color.text)
+    }
     private val textPaint = Paint().apply {
         color = Color.WHITE
         textSize = 50f
     }
 
-    fun setBoxes(newBoxes: List<BoundingBox>) {
+    /** [aspect] is the upright frame's width divided by its height. */
+    fun setBoxes(newBoxes: List<BoundingBox>, aspect: Float) {
         if (boxes.isEmpty() && newBoxes.isEmpty()) return
         boxes = newBoxes
+        frameAspect = aspect
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        // The preview fills the view and is cropped evenly, so the boxes have to be as well.
+        val frameWidth = maxOf(width.toFloat(), height * frameAspect)
+        val frameHeight = frameWidth / frameAspect
+        val shiftX = (width - frameWidth) / 2
+        val shiftY = (height - frameHeight) / 2
         for (box in boxes) {
-            val left = box.x1 * width
-            val top = box.y1 * height
-            canvas.drawRect(left, top, box.x2 * width, box.y2 * height, boxPaint)
+            val left = shiftX + box.x1 * frameWidth
+            val top = shiftY + box.y1 * frameHeight
+            canvas.drawRect(
+                left, top, shiftX + box.x2 * frameWidth, shiftY + box.y2 * frameHeight, boxPaint
+            )
 
             textPaint.getTextBounds(box.label, 0, box.label.length, textBounds)
             canvas.drawRect(

@@ -1,0 +1,134 @@
+<resources>
+    <string name="app_name">عيوب الطرق</string>
+    <string name="home">الرئيسية</string>
+    <string name="vehicles">المركبات</string>
+    <string name="map">الخريطة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="dashboard">لوحة المعلومات</string>
+    <string name="potholes_avoided">الحفر المتجنبة</string>
+    <string name="money_saved">المبلغ الذي تم توفيره (تقديري)</string>
+    <string name="potholes_detected">الحفر المكتشفة</string>
+    <string name="money">%1$s دينار</string>
+    <string name="my_vehicle">مركبتي</string>
+    <string name="connect">اتصال</string>
+    <string name="connecting">جارٍ الاتصال…</string>
+    <string name="disconnect">قطع الاتصال</string>
+    <string name="disconnecting">جارٍ قطع الاتصال…</string>
+    <string name="connect_hint">اتصل لاكتشاف الحفر وتجنبها</string>
+    <string name="current_car">المركبة الحالية: %1$s</string>
+    <string name="vehicle_list">قائمة المركبات</string>
+    <string name="add_new_vehicle">إضافة مركبة جديدة</string>
+    <string name="vehicle_options">خيارات المركبة</string>
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="new_vehicle">مركبة جديدة</string>
+    <string name="vehicle_info">معلومات المركبة</string>
+    <string name="select_make">اختر الشركة المصنعة</string>
+    <string name="select_model">اختر الطراز</string>
+    <string name="add_vehicle">إضافة المركبة</string>
+    <string name="save">حفظ</string>
+    <string name="other">أخرى</string>
+    <string name="step_vehicle">1. معلومات المركبة</string>
+    <string name="step_extra">2. معلومات إضافية</string>
+    <string name="passengers">متوسط عدد الركاب في الرحلة</string>
+    <string name="fewer">ركاب أقل</string>
+    <string name="more">ركاب أكثر</string>
+    <string name="daily_distance">متوسط المسافة المقطوعة يوميًا</string>
+    <string name="choose_option">اختر</string>
+    <string name="city">المدينة</string>
+    <string name="next">التالي</string>
+    <string name="complete">إنهاء</string>
+    <string name="choose_vehicle_first">اختر الشركة والطراز والسنة أولًا</string>
+    <string name="choose_both_first">اختر المسافة والمدينة أولًا</string>
+    <string name="personal_information">المعلومات الشخصية</string>
+    <string name="language">اللغة</string>
+    <string name="faqs">الأسئلة الشائعة</string>
+    <string name="terms">شروط الاستخدام</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="saved">تم الحفظ</string>
+    <string name="starting_location">نقطة الانطلاق</string>
+    <string name="destination">الوجهة</string>
+    <string name="set_on_map">تحديد على الخريطة</string>
+    <string name="tap_map">اضغط على المكان في الخريطة</string>
+    <string name="recent">الأخيرة</string>
+    <string name="my_location">موقعي</string>
+    <string name="dropped_pin">نقطة محددة</string>
+    <string name="no_places">لم يتم العثور على أماكن</string>
+    <string name="waiting_for_location">ما زلنا نحدد موقعك. حاول بعد لحظات</string>
+    <string name="road_good">بلاغات قليلة أو معدومة</string>
+    <string name="road_fair">بعض الحفر</string>
+    <string name="road_poor">حفر كثيرة</string>
+    <string name="route_healthiest">الطريق الأفضل حالًا</string>
+    <string name="route_summary">%1$s  ·  %2$s</string>
+    <string name="start">ابدأ</string>
+    <string name="minutes">%1$s دقيقة</string>
+    <string name="hours_minutes">%1$s س %2$s د</string>
+    <string name="meters">%1$s م</string>
+    <string name="kilometers">%1$s كم</string>
+    <string name="step_in">بعد %1$s</string>
+    <string name="rerouting">جارٍ البحث عن طريق جديد…</string>
+    <string name="arrived">لقد وصلت</string>
+    <string name="back">رجوع</string>
+    <string name="view_map">عرض الخريطة</string>
+    <string name="sound">صوت التحذير</string>
+    <string name="severe">خطيرة</string>
+    <string name="moderate">متوسطة</string>
+    <string name="minor">بسيطة</string>
+    <string name="pothole_ahead">حفرة أمامك على بعد %1$s متر</string>
+    <string name="pothole_detected">تم اكتشاف حفرة</string>
+    <string name="classifying">جارٍ التصنيف…</string>
+    <string name="classification">التصنيف: %1$s</string>
+    <string name="camera_permission_needed">يلزم إذن الكاميرا لاكتشاف الحفر</string>
+    <string name="location_permission_denied">يلزم إذن الموقع لهذه الميزة</string>
+    <string name="potholes_unavailable">تعذر تحميل الحفر من الخادم</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="sign_up">إنشاء حساب</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="password">كلمة المرور</string>
+    <string name="confirm_password">تأكيد كلمة المرور</string>
+    <string name="remember_me">تذكرني</string>
+    <string name="forgot_password">نسيت كلمة المرور؟</string>
+    <string name="have_account">لديك حساب؟ <font color="#FF8A24">تسجيل الدخول</font></string>
+    <string name="enter_email">أدخل بريدك الإلكتروني</string>
+    <string name="enter_code">أدخل الرمز المرسل إلى بريدك الإلكتروني</string>
+    <string name="code">الرمز</string>
+    <string name="resend_code">لم يصلك الرمز؟ <font color="#FF8A24">إعادة الإرسال</font></string>
+    <string name="set_new_password">عيّن كلمة مرور جديدة</string>
+    <string name="confirm">تأكيد</string>
+    <string name="password_too_short">استخدم 8 أحرف على الأقل</string>
+    <string name="passwords_differ">كلمتا المرور غير متطابقتين</string>
+    <string name="server_unreachable">تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى</string>
+    <string name="app_title_lines">النظام الذكي\nلاكتشاف\nعيوب الطرق</string>
+    <string name="faqs_text"><b>كيف يكتشف التطبيق الحفر؟</b>\nاضغط على اتصال والهاتف مثبت في حامل السيارة باتجاه الطريق. تبحث الكاميرا عن الحفر أثناء القيادة، وتحدد حساسات الحركة مدى خطورة كل حفرة.\n\n<b>متى يحذرني؟</b>\nقبل الحفرة بنحو 10 ثوانٍ، إذا سبق أن أبلغ عنها أحد. وعند القيادة ببطء، قبل الحفرة الخطيرة بما لا يقل عن 100 متر، والمتوسطة 50 مترًا، والبسيطة 30 مترًا.\n\n<b>ماذا تعني الألوان على الخريطة؟</b>\nالأزرق: حفر مسجلة قليلة أو معدومة نسبةً إلى طول الشارع. الأصفر: بعض الحفر. الأحمر: حفر كثيرة. كبّر الخريطة لرؤية كل حفرة: الأحمر خطيرة، والأصفر متوسطة، والأزرق بسيطة.\n\n<b>كيف يُحسب المبلغ الذي تم توفيره؟</b>\nهو تقدير تقريبي: مبلغ ثابت عن كل حفرة تم تحذيرك منها ثم تجاوزتها.\n\n<b>هل يمكنني استخدام تطبيق آخر أثناء القيادة؟</b>\nنعم، على أندرويد 8 أو أحدث. اخرج من التطبيق أثناء الاتصال وستستمر الكاميرا في نافذة صغيرة.</string>
+    <string name="terms_text">أبقِ انتباهك على الطريق. قد تتأخر التحذيرات أو تخطئ أو لا تظهر، فلا تعتمد عليها وحدها.\n\nعند اكتشاف حفرة، يرسل التطبيق صورتها وموقعها وقراءات الحركة إلى خادمنا مرتبطةً بحسابك. يظهر موقعها ودرجة خطورتها للسائقين الآخرين دون اسمك.\n\nتمر الأماكن التي تبحث عنها والطرق التي تطلبها عبر خادمنا إلى خدمات الخرائط دون بيانات حسابك.</string>
+    <plurals name="pothole_count">
+        <item quantity="zero">لا توجد حفر مسجلة</item>
+        <item quantity="one">حفرة واحدة مسجلة</item>
+        <item quantity="two">حفرتان مسجلتان</item>
+        <item quantity="few">%1$s حفر مسجلة</item>
+        <item quantity="many">%1$s حفرة مسجلة</item>
+        <item quantity="other">%1$s حفرة مسجلة</item>
+    </plurals>
+    <!-- Same order as in Profiles.kt. -->
+    <string-array name="distances">
+        <item>0-10 كم</item>
+        <item>11-30 كم</item>
+        <item>31-60 كم</item>
+        <item>61-120 كم</item>
+        <item>أكثر من 120 كم</item>
+    </string-array>
+    <string-array name="cities">
+        <item>عمّان</item>
+        <item>الزرقاء</item>
+        <item>إربد</item>
+        <item>العقبة</item>
+        <item>السلط</item>
+        <item>مادبا</item>
+        <item>المفرق</item>
+        <item>جرش</item>
+        <item>عجلون</item>
+        <item>الكرك</item>
+        <item>الطفيلة</item>
+        <item>معان</item>
+    </string-array>
+</resources>

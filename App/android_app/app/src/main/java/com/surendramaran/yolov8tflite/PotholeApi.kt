@@ -11,16 +11,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.util.concurrent.Executors
 
-/** A classified pothole, as reported by the server. */
-data class Pothole(
-    val id: String,
-    val latitude: Double,
-    val longitude: Double,
-    val severity: String,
-    val maxAccel: Double,
-    val maxGyro: Double
-)
-
 /** Pothole reports and the pothole list. Calls return at once; the work happens in the background. */
 object PotholeApi {
     private const val TAG = "PotholeApi"
@@ -29,13 +19,23 @@ object PotholeApi {
     private val downloads = Executors.newSingleThreadExecutor()
     private val mainThread = Handler(Looper.getMainLooper())
 
-    fun uploadDetection(id: String, location: Location, motion: MotionSamples) = upload(id) {
+    /** Calls [onClassified] on the main thread once the server has judged the pothole. */
+    fun uploadDetection(
+        id: String,
+        location: Location,
+        motion: MotionSamples,
+        onClassified: (Severity) -> Unit
+    ) = upload(id) {
         val body = JSONObject()
             .put("latitude", location.latitude)
             .put("longitude", location.longitude)
             .put("accelerometer", motion.accelerometer.toJson())
             .put("gyroscope", motion.gyroscope.toJson())
-        ServerConnection.post("/upload", body, it, mapOf("Detection-ID" to id))
+        val reply = ServerConnection.post("/upload", body, it, mapOf("Detection-ID" to id))
+        if (!reply.isNull("severity")) {
+            val severity = Severity.of(reply.getString("severity"))
+            mainThread.post { onClassified(severity) }
+        }
     }
 
     /** Uploads [photo] and deletes it once the server has it. */
@@ -48,6 +48,7 @@ object PotholeApi {
     fun signOut() {
         val token = Session.token ?: return
         Session.end()
+        Profiles.reset()
         uploads.execute {
             try {
                 ServerConnection.delete("/sessions", token)
@@ -84,19 +85,16 @@ object PotholeApi {
         }
     }
 
+    /** Each pothole once, however often it was reported. */
     private fun parsePotholes(response: JSONObject): List<Pothole> {
         val rows = response.getJSONArray("potholes")
         return List(rows.length()) { index ->
             val row = rows.getJSONObject(index)
             Pothole(
-                id = row.getString("detection_id"),
-                latitude = row.getDouble("latitude"),
-                longitude = row.getDouble("longitude"),
-                severity = row.getString("severity"),
-                maxAccel = row.getDouble("max_accel"),
-                maxGyro = row.getDouble("max_gyro")
+                GeoPoint(row.getDouble("latitude"), row.getDouble("longitude")),
+                Severity.of(row.getString("severity"))
             )
-        }
+        }.merged()
     }
 
     private fun List<FloatArray>.toJson() = JSONArray().also { rows ->

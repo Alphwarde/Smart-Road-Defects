@@ -5,6 +5,9 @@ POST   /codes/check  see if a code is right                   {email, code}
 POST   /accounts     sign up, or reset a password             {email, code, password}
 POST   /sessions     sign in                                  {email, password}
 DELETE /sessions     sign out
+GET    /profile      the driver's vehicles, details and totals
+PUT    /profile      {vehicles: [{make, model, year}], current, passengers, daily_distance, city}
+POST   /avoided      add to the potholes avoided              {count}
 POST   /upload       a detection's readings or JPEG photo (needs a Detection-ID header)
 GET    /potholes     every classified pothole (public)
 POST   /places       search for a destination                 {query, near?}
@@ -12,8 +15,8 @@ POST   /routes       routes and the health of their roads     {from, to}
 POST   /streets      streets with potholes in an area         {south, west, north, east}
 
 Places are [latitude, longitude]. Road health is "good", "fair" or "poor".
-Signing up and signing in return a token. Signing out, uploading and the last three need it,
-sent as "Authorization: Bearer <token>".
+Signing up and signing in return a token. Send it as "Authorization: Bearer <token>" with
+everything that isn't about signing in or marked as public.
 """
 import logging
 import os
@@ -27,6 +30,7 @@ from database import Database
 from detections import Detections, check_id, number
 from errors import ApiError
 from maps import MapService
+from profiles import Profiles
 from roads import Roads
 
 DATA_DIR = os.environ.get('POTHOLE_DATA_DIR') or os.path.join(
@@ -63,6 +67,7 @@ def create_app(data_dir=DATA_DIR, send_code=mailer.send_code, maps=None):
     database = Database(data_dir)
     accounts = Accounts(database, send_code)
     detections = Detections(database)
+    profiles = Profiles(database)
     maps = maps or MapService()
     roads = Roads(database, maps)
 
@@ -118,8 +123,25 @@ def create_app(data_dir=DATA_DIR, send_code=mailer.send_code, maps=None):
         if request.mimetype == 'image/jpeg':
             detections.save_photo(detection_id, user_id, request.get_data())
         else:
-            detections.save_readings(detection_id, user_id, json_body())
+            severity = detections.save_readings(detection_id, user_id, json_body())
+            return jsonify(severity=severity)
         return jsonify({})
+
+    @app.get('/profile')
+    def profile():
+        return jsonify(profiles.get(accounts.user_id_for(bearer_token())))
+
+    @app.put('/profile')
+    def save_profile():
+        user_id = accounts.user_id_for(bearer_token())
+        profiles.save(user_id, json_body())
+        return jsonify(profiles.get(user_id))
+
+    @app.post('/avoided')
+    def add_avoided():
+        user_id = accounts.user_id_for(bearer_token())
+        profiles.add_avoided(user_id, json_body().get('count'))
+        return jsonify(profiles.get(user_id))
 
     @app.get('/potholes')
     def potholes():

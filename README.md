@@ -83,7 +83,7 @@ The Smart Road Defects Detection System operates through a user-friendly mobile 
     * **GPS API:** For location tracking.
     * **Accelerometer and Gyroscope:** For severity measurement.
     * **YOLO Object Detection Model (Trained on Python):** Integrated for real-time defect detection.
-    * **Mobile Mapping Library (e.g., Google Maps SDK):** For displaying warnings and potential map integration.
+    * **MapLibre and OpenStreetMap:** For the map, routes and road health.
 
 * **Server:**
     * **Python (Flask/Django):** Backend server for data communication, storage, and API development.
@@ -126,13 +126,25 @@ pip install -r Website/requirements.txt
 python Website/website.py
 ```
 
-**Android app:** open `App/android_app` in Android Studio, copy the lines from `local.properties.example` into `local.properties`, and fill in the server address, website address and Google Maps key. When your network changes, this is the only file to update.
+**Android app:** open `App/android_app` in Android Studio, copy the lines from `local.properties.example` into `local.properties`, and fill in the server address. When your network changes, this is the only file to update.
+
+The app follows the Figma design, in English and Arabic. Its main parts:
+
+| Page | What it does |
+| --- | --- |
+| Home | Totals, the car in use, and **Connect**, which starts the camera |
+| Connected | Finds potholes, and warns about 10 seconds before one that was reported. At low speed that is at least 100, 50 or 30 metres before a dangerous, moderate or minor one, and never more than 350. Leaving the app keeps it running in a small window (Android 8 and newer) |
+| Vehicles | The list of cars. Makes and models come from `assets/cars.txt` |
+| Map | Road health, each reported pothole when zoomed in, and routes between two places |
+| Settings | Personal information, language, FAQs, terms of use and signing out |
+
+"Potholes avoided" counts potholes the driver was warned about and then passed. "Estimated Money Saved" multiplies that by an assumed 0.75 JD, which is `DINARS_PER_POTHOLE` in `Profiles.kt`.
 
 **Tests:** run `python -m unittest` inside `Server`, and `gradlew testDebugUnitTest` inside `App/android_app`.
 
 ## Navigation and Road Health
 
-**Navigate** in the app's menu opens a map where streets are coloured by how many separate potholes were reported per kilometre:
+The **Map** tab shows streets coloured by how many separate potholes were reported per kilometre:
 
 | Colour | Potholes per km | |
 | --- | --- | --- |
@@ -181,7 +193,7 @@ While this project is currently in a conceptual/development phase, here's a glim
 
 1. **Download the App:**  Download the "Smart Road Defects Detection System" app from the [Google Play Store Link - *Coming Soon*].
 2. **Install and Grant Permissions:** Install the app and grant necessary permissions (camera, GPS, sensor access).
-3. **Choose Mode and Start Driving:** Select either "Warning System" or "Data Collection" mode and mount your phone in your car.
+3. **Connect and Start Driving:** Mount your phone in your car and press **Connect** on the Home page.
 4. **Benefit from Safer Drives!**
 
 **For Governments:**

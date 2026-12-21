@@ -54,7 +54,8 @@ class AccountActivity : AppCompatActivity() {
     private fun render(state: AccountState) = with(binding) {
         val step = state.step
         if (step == DONE) {
-            startActivity(Intent(this@AccountActivity, MainMenuActivity::class.java))
+            Profiles.reset()
+            startActivity(Intent(this@AccountActivity, HomeActivity::class.java))
             finish()
             return@with
         }
@@ -70,17 +71,17 @@ class AccountActivity : AppCompatActivity() {
         confirmPasswordLayout.isVisible = step in setOf(SIGN_UP, NEW_PASSWORD)
         codeLayout.isVisible = step == CODE
         resendCode.isVisible = step == CODE
-        signInOptions.isVisible = step == SIGN_IN
+        rememberMe.isVisible = step == SIGN_IN
+        forgotPassword.isVisible = step in setOf(SIGN_IN, SIGN_UP)
+        prompt.isVisible = step !in setOf(SIGN_IN, SIGN_UP)
         signUp.isVisible = step == SIGN_IN
         haveAccount.isVisible = step == SIGN_UP
 
         prompt.setText(
             when (step) {
-                SIGN_UP -> R.string.sign_up
                 FORGOT -> R.string.enter_email
                 CODE -> R.string.enter_code
-                NEW_PASSWORD -> R.string.set_new_password
-                else -> R.string.sign_in
+                else -> R.string.set_new_password
             }
         )
         submit.setText(

@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.hardware.camera" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -11,20 +12,18 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/unnamed"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/unnamed"
+        android:localeConfig="@xml/locales"
         android:supportsRtl="true"
         android:theme="@style/Theme.YOLOv8TfLite"
-        android:usesCleartextTraffic="${cleartextTraffic}">
-
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${mapsApiKey}" />
+        android:usesCleartextTraffic="${cleartextTraffic}"
+        tools:targetApi="33">
 
         <activity
-            android:name=".MainMenuActivity"
-            android:exported="true">
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustPan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -35,15 +34,24 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MainActivity"
+            android:name=".OnboardingActivity"
             android:exported="false" />
         <activity
-            android:name=".MapActivity"
-            android:exported="false" />
-        <activity
-            android:name=".NavigationActivity"
+            android:name=".DriveActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan" />
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true" />
+
+        <!-- Remembers the chosen language before Android 13. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
     </application>
 
 </manifest>

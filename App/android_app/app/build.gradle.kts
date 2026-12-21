@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Addresses and keys differ per machine, so they live in local.properties (not in Git).
+// The server address differs per machine, so it lives in local.properties (not in Git).
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
@@ -27,8 +27,6 @@ android {
 
         val serverUrl = localProperty("pothole.serverUrl")
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
-        buildConfigField("String", "WEBSITE_URL", "\"${localProperty("pothole.websiteUrl")}\"")
-        manifestPlaceholders["mapsApiKey"] = localProperty("pothole.mapsApiKey")
         // Plain HTTP is only allowed when the configured server needs it.
         manifestPlaceholders["cleartextTraffic"] = serverUrl.startsWith("http://").toString()
     }
@@ -59,11 +57,11 @@ android {
 dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
-    implementation("com.google.android.gms:play-services-maps:18.2.0")
     implementation("org.maplibre.gl:android-sdk:11.13.5")
     implementation("org.tensorflow:tensorflow-lite:2.14.0")
 

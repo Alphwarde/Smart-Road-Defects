@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="-12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                app:srcCompat="@drawable/ic_back" />
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/text_secondary"
+                tools:text="@string/faqs" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Text.Label"
+            android:layout_marginTop="8dp"
+            android:text="@string/email" />
+
+        <TextView
+            android:id="@+id/email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="@color/text"
+            android:textIsSelectable="true"
+            tools:text="driver@example.com" />
+
+        <TextView
+            style="@style/Text.Label"
+            android:layout_marginBottom="4dp"
+            android:text="@string/passengers" />
+
+        <include
+            android:id="@+id/passengers"
+            layout="@layout/stepper" />
+
+        <TextView
+            style="@style/Text.Label"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="@string/daily_distance" />
+
+        <TextView
+            android:id="@+id/distance"
+            style="@style/Widget.App.Select"
+            android:text="@string/choose_option" />
+
+        <TextView
+            style="@style/Text.Label"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="@string/city" />
+
+        <TextView
+            android:id="@+id/city"
+            style="@style/Widget.App.Select"
+            android:text="@string/city" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save"
+            style="@style/Widget.App.Button.Grey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/save" />
+    </LinearLayout>
+</ScrollView>

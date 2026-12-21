@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS pothole_streets (
     way_id       INTEGER,
     shapes       TEXT NOT NULL
 );
+
+-- details is JSON: the vehicles and the answers given when setting up the account.
+CREATE TABLE IF NOT EXISTS profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    details TEXT NOT NULL,
+    avoided INTEGER NOT NULL DEFAULT 0
+);
 '''
 
 

@@ -1,0 +1,31 @@
+Audi: A3, A4, A6, Q3, Q5, Q7, e-tron
+BMW: 3 Series, 5 Series, 7 Series, X1, X3, X5, i3, i4
+BYD: Atto 3, Dolphin, Han, Qin, Seal, Song, Tang, Yuan
+Changan: Alsvin, CS35, CS55, CS75, Eado, UNI-T
+Chevrolet: Aveo, Bolt, Captiva, Cruze, Equinox, Malibu, Optra, Silverado, Spark, Volt
+Daewoo: Cielo, Lanos, Nubira
+Fiat: 500, Panda, Tipo
+Ford: Edge, Escape, Explorer, F-150, Focus, Fusion, Mustang, Ranger
+Geely: Coolray, Emgrand, Geometry C
+GMC: Acadia, Sierra, Terrain, Yukon
+Honda: Accord, City, Civic, CR-V, HR-V, Insight, M-NV
+Hyundai: Accent, Avante, Azera, Creta, Elantra, H-1, Ioniq, Ioniq 5, Kona, Santa Fe, Sonata, Tucson, Verna
+Isuzu: D-Max
+Jeep: Cherokee, Compass, Grand Cherokee, Renegade, Wrangler
+Kia: Carnival, Cerato, EV6, Forte, K5, Niro, Optima, Picanto, Rio, Sephia, Sorento, Soul, Sportage
+Land Rover: Defender, Discovery, Range Rover, Range Rover Evoque, Range Rover Sport
+Lexus: CT 200h, ES, GX, IS, LX, NX, RX
+Mazda: 2, 3, 6, CX-3, CX-5, CX-9
+Mercedes-Benz: A-Class, C-Class, CLA, E-Class, GLA, GLC, GLE, S-Class
+MG: 5, 6, HS, RX5, ZS
+Mitsubishi: ASX, L200, Lancer, Outlander, Pajero
+Nissan: Altima, Juke, Kicks, Leaf, Navara, Patrol, Qashqai, Rogue, Sentra, Sunny, Tiida, X-Trail
+Opel: Astra, Corsa, Insignia, Mokka, Vectra
+Peugeot: 206, 207, 208, 301, 308, 2008, 3008, 5008
+Renault: Clio, Duster, Fluence, Logan, Megane, Symbol, Zoe
+Skoda: Fabia, Kodiaq, Octavia, Superb
+Subaru: Forester, Impreza, Outback, XV
+Suzuki: Alto, Ciaz, Dzire, Ertiga, Jimny, Swift, Vitara
+Tesla: Model 3, Model S, Model X, Model Y
+Toyota: Avalon, Camry, Corolla, Fortuner, Hiace, Hilux, Land Cruiser, Prado, Prius, Prius C, RAV4, Yaris
+Volkswagen: Golf, ID.3, ID.4, ID.6, Jetta, Passat, Polo, Tiguan, Touareg

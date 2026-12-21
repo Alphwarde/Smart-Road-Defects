@@ -64,6 +64,7 @@ class Detections:
         gyroscope = parse_samples(data.get('gyroscope', []))
         has_motion = bool(accelerometer or gyroscope)
         max_accel, max_gyro = peak(accelerometer, MOUNT_OFFSET), peak(gyroscope, NO_OFFSET)
+        severity = classify(max_accel, max_gyro) if has_motion else None
         with self.database.transaction() as db:
             self._claim(db, detection_id, user_id, created_at)
             db.execute('DELETE FROM pothole_streets WHERE detection_id = ?', (detection_id,))
@@ -71,9 +72,10 @@ class Detections:
                 '''UPDATE detections SET latitude = ?, longitude = ?, max_accel = ?, max_gyro = ?,
                    severity = ?, accelerometer = ?, gyroscope = ? WHERE id = ?''',
                 (latitude, longitude, max_accel, max_gyro,
-                 classify(max_accel, max_gyro) if has_motion else None,
+                 severity,
                  json.dumps(accelerometer), json.dumps(gyroscope), detection_id),
             )
+        return severity
 
     def save_photo(self, detection_id, user_id, photo, created_at=None):
         if not photo.startswith(b'\xff\xd8'):

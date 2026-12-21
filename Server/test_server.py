@@ -61,6 +61,36 @@ class ServerTest(unittest.TestCase):
     def potholes(self):
         return self.client.get('/potholes').json['potholes']
 
+    # Profiles
+
+    def test_profile_is_saved_and_counts_potholes_once(self):
+        token = self.sign_up()
+        auth = {'Authorization': f'Bearer {token}'}
+        empty = self.client.get('/profile', headers=auth).json
+        self.assertEqual((EMAIL, [], None, 0, 0), tuple(
+            empty[key] for key in ('email', 'vehicles', 'city', 'detected', 'avoided')))
+        self.assertEqual(409, self.client.post('/avoided', json={'count': 1}, headers=auth).status_code)
+
+        details = {'vehicles': [{'make': 'Toyota', 'model': 'Camry', 'year': 2012}], 'current': 0,
+                   'passengers': 2, 'daily_distance': '0-10', 'city': 'Amman'}
+        saved = self.client.put('/profile', json=details, headers=auth).json
+        self.assertEqual(details, {key: saved[key] for key in details})
+        self.upload(token, 'a-1')
+        self.upload(token, 'a-2')  # The same place again.
+        self.client.post('/avoided', json={'count': 2}, headers=auth)
+        self.client.put('/profile', json={**details, 'city': 'Irbid'}, headers=auth)
+        profile = self.client.get('/profile', headers=auth).json
+        self.assertEqual(('Irbid', 1, 2), (profile['city'], profile['detected'], profile['avoided']))
+
+    def test_bad_profiles_are_refused(self):
+        auth = {'Authorization': f'Bearer {self.sign_up()}'}
+        good = {'vehicles': [], 'current': 0, 'passengers': 0, 'daily_distance': '0-10', 'city': 'Amman'}
+        for change in ({'vehicles': [{'make': 'Kia'}]}, {'vehicles': None}, {'vehicles': [1]}, {'current': 1},
+                       {'passengers': -1}, {'passengers': True}, {'city': ' '}, {'city': None}):
+            response = self.client.put('/profile', json={**good, **change}, headers=auth)
+            self.assertEqual(400, response.status_code, change)
+        self.assertEqual(401, self.client.get('/profile').status_code)
+
     # Accounts
 
     def test_sign_up_then_sign_in_and_out(self):

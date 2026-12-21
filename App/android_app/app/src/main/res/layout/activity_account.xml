@@ -5,37 +5,37 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:theme="@style/ThemeOverlay.Account"
     tools:context=".AccountActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="72dp"
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="32dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="52dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="88dp"
-                android:layout_height="88dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:importantForAccessibility="no"
-                android:src="@drawable/unnamed" />
+                app:srcCompat="@drawable/logo_shield" />
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:text="@string/app_title"
-                android:textColor="@color/brand_orange"
-                android:textSize="20sp" />
+                android:layout_marginStart="8dp"
+                android:text="@string/app_title_lines"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@color/brand_orange" />
         </LinearLayout>
 
         <TextView
@@ -44,111 +44,127 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:accessibilityHeading="true"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            tools:text="@string/sign_in" />
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            tools:text="@string/enter_email" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/email_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.App.Field"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/email">
+            android:layout_marginBottom="12dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/email"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:autofillHints="emailAddress"
                 android:inputType="textEmailAddress"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:hint="@string/email"
+                android:paddingVertical="0dp"
+                android:textColorHint="@color/hint" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/code_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.App.Field"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/code">
+            android:layout_height="wrap_content">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/code"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:importantForAutofill="no"
                 android:inputType="number"
-                android:maxLength="6" />
+                android:maxLength="6"
+                android:hint="@string/code"
+                android:paddingVertical="0dp"
+                android:textColorHint="@color/hint" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/password_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.App.Field.Password"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/password"
-            app:endIconMode="password_toggle">
+            android:layout_height="wrap_content">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/password"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:autofillHints="password"
-                android:inputType="textPassword" />
+                android:inputType="textPassword"
+                android:hint="@string/password"
+                android:paddingVertical="0dp"
+                android:textColorHint="@color/hint" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/confirm_password_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.App.Field.Password"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/confirm_password"
-            app:endIconMode="password_toggle">
+            android:layout_marginTop="12dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/confirm_password"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:autofillHints="password"
-                android:inputType="textPassword" />
+                android:inputType="textPassword"
+                android:hint="@string/confirm_password"
+                android:paddingVertical="0dp"
+                android:textColorHint="@color/hint" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
-            android:id="@+id/sign_in_options"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="24dp"
             android:orientation="horizontal">
 
             <CheckBox
                 android:id="@+id/remember_me"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:button="@drawable/checkbox"
                 android:checked="true"
-                android:text="@string/remember_me" />
+                android:minHeight="48dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="8dp"
+                android:text="@string/remember_me"
+                app:buttonTint="@color/text" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
             <Button
                 android:id="@+id/forgot_password"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.App.Button.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="0dp"
                 android:text="@string/forgot_password" />
-        </LinearLayout>
 
-        <Button
-            android:id="@+id/resend_code"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:text="@string/resend_code" />
+            <Button
+                android:id="@+id/resend_code"
+                style="@style/Widget.App.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="0dp"
+                android:text="@string/resend_code"
+                android:textColor="@color/hint" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:accessibilityLiveRegion="polite"
             android:textColor="?attr/colorError"
             tools:text="@string/server_unreachable" />
@@ -162,24 +178,26 @@
 
         <Button
             android:id="@+id/submit"
-            style="@style/Widget.Account.Button"
+            style="@style/Widget.App.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             tools:text="@string/sign_in" />
 
         <Button
             android:id="@+id/sign_up"
-            style="@style/Widget.Account.Button.Outlined"
+            style="@style/Widget.App.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/sign_up" />
 
         <Button
             android:id="@+id/have_account"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.App.Button.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/have_account" />
+            android:layout_marginTop="16dp"
+            android:text="@string/have_account"
+            android:textColor="@color/text" />
     </LinearLayout>
 </ScrollView>

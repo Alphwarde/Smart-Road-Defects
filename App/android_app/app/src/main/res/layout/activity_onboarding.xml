@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="112dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:id="@+id/step_vehicle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="3dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/brand_orange" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/field_outline" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
+                android:accessibilityHeading="true"
+                android:text="@string/step_vehicle"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/brand_orange" />
+
+            <TextView
+                android:id="@+id/make"
+                style="@style/Widget.App.Select"
+                android:text="@string/select_make" />
+
+            <TextView
+                android:id="@+id/model"
+                style="@style/Widget.App.Select"
+                android:layout_marginTop="16dp"
+                android:text="@string/select_model" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/passengers" />
+
+            <include
+                android:id="@+id/passengers"
+                layout="@layout/stepper" />
+
+            <Button
+                android:id="@+id/next"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="72dp"
+                android:text="@string/next" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/step_extra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="3dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/brand_orange" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="3dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_weight="1"
+                    android:background="@color/brand_orange" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
+                android:accessibilityHeading="true"
+                android:text="@string/step_extra"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/brand_orange" />
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/daily_distance" />
+
+            <TextView
+                android:id="@+id/distance"
+                style="@style/Widget.App.Select"
+                android:text="@string/choose_option" />
+
+            <TextView
+                android:id="@+id/city"
+                style="@style/Widget.App.Select"
+                android:layout_marginTop="16dp"
+                android:text="@string/city" />
+
+            <Button
+                android:id="@+id/complete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="72dp"
+                android:text="@string/complete" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -38,9 +38,10 @@ object PotholeApi {
         }
     }
 
-    /** Uploads [photo] and deletes it once the server has it. */
-    fun uploadPhoto(id: String, photo: File) = upload(id) {
-        ServerConnection.postJpeg("/upload", photo, it, mapOf("Detection-ID" to id))
+    /** Uploads [photo], with the pothole at [spot], and deletes it once the server has it. */
+    fun uploadPhoto(id: String, photo: File, spot: BoundingBox) = upload(id) {
+        val place = listOf(spot.x1, spot.y1, spot.x2, spot.y2, spot.confidence).joinToString(",")
+        ServerConnection.postJpeg("/upload", photo, it, mapOf("Detection-ID" to id, "Pothole-Spot" to place))
         photo.delete()
     }
 

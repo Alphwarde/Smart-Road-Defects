@@ -117,6 +117,10 @@ Accounts are confirmed with a code sent by email. Set these environment variable
 
 Detections saved by the earlier, text-file version can be copied into the database with `python Server/import_logs.py`.
 
+Photos are cleaned before they are saved: people and vehicles are blurred, and the phone's details and location are removed from the file. This uses `Server/people_and_vehicles.onnx`, Ultralytics' YOLO26n trained on COCO (AGPL-3.0). It misses some, so treat the photos as private.
+
+The server also checks every report with two heavier models, described under [Checking Reports](#checking-reports). With the blurring, the server used about 600 MB of memory.
+
 Passwords and locations are sent to the server, so put it behind HTTPS before anyone outside your own network uses it.
 
 **Website** listens on port 5000. Set `FLASK_DEBUG=1` to debug it, on your own machine only:
@@ -126,25 +130,59 @@ pip install -r Website/requirements.txt
 python Website/website.py
 ```
 
-**Android app:** open `App/android_app` in Android Studio, copy the lines from `local.properties.example` into `local.properties`, and fill in the server address. When your network changes, this is the only file to update.
+**Android app:** open `App/android_app` in Android Studio, copy the lines from `local.properties.example` into `local.properties`, and fill in the server address and the email address for questions about privacy. When your network changes, this is the only file to update.
 
 The app follows the Figma design, in English and Arabic. Its main parts:
 
 | Page | What it does |
 | --- | --- |
+| First launch | The terms and the privacy notice. Nothing is sent before the user agrees. Raise `VERSION` in `ConsentActivity.kt` to ask everyone again |
 | Home | Totals, the car in use, and **Connect**, which starts the camera |
-| Connected | Finds potholes, and warns about 10 seconds before one that was reported. At low speed that is at least 100, 50 or 30 metres before a dangerous, moderate or minor one, and never more than 350. Leaving the app keeps it running in a small window (Android 8 and newer) |
+| Connected | Finds potholes and reports them while the car is moving, and warns about 10 seconds before one that was reported. At low speed that is at least 100, 50 or 30 metres before a dangerous, moderate or minor one, and never more than 350. Leaving the app keeps it running in a small window (Android 8 and newer) |
 | Vehicles | The list of cars. Makes and models come from `assets/cars.txt` |
-| Map | Road health, each reported pothole when zoomed in, and routes between two places |
-| Settings | Personal information, language, FAQs, terms of use and signing out |
+| Map | Road health, each confirmed pothole when zoomed in, and routes between two places |
+| Settings | Personal information, language, FAQs, terms of use, privacy notice and signing out |
 
 "Potholes avoided" counts potholes the driver was warned about and then passed. "Estimated Money Saved" multiplies that by an assumed 0.75 JD, which is `DINARS_PER_POTHOLE` in `Profiles.kt`.
 
 **Tests:** run `python -m unittest` inside `Server`, and `gradlew testDebugUnitTest` inside `App/android_app`.
 
+## Checking Reports
+
+The phone's small model finds potholes, and the server checks each one before drivers see it. The app sends the camera frame and the spot in it. Two models judge them on the server's processor, without a graphics card:
+
+- `Server/pothole_detector.onnx`: YOLO26s, trained on the same photos as the phone's model. It searches the whole photo again (AGPL-3.0).
+- `Server/pothole_closeup.onnx`: Meta's DINOv2 ViT-B/14, trained on close-ups of potholes and of the phone model's mistakes in those photos.
+
+Their opinions and the phone's confidence give the chance that the report is real:
+
+| Chance | What happens |
+| --- | --- |
+| 88% or more | Confirmed at once |
+| 60% to 88% | Waits until another drive reports the same place, also at 60% or more |
+| 30% to 60% | Waits for a reviewer |
+| Under 30% | Rejected |
+
+On 799 reports from test photos, 79% were real. Of those confirmed at once 95% were, and they held 69% of the real ones. This has not been measured on Jordanian roads. The limits are at the top of `Server/detections.py`. If a check fails, the report waits for a reviewer.
+
+## Reviewing Reports
+
+The page is for marking repairs and correcting mistakes. Nobody has to approve reports. Reviewers sign in with their app account at `/admin/` on the server, on a computer or a phone:
+
+| Status | Meaning |
+| --- | --- |
+| Waiting | The automatic check wasn't certain. Several reports within 15 metres are shown as one |
+| Confirmed | A real pothole: on the map, in warnings and in road health |
+| Fixed | Repaired, with a photo of the repair if one was added. No longer shown to drivers. If it is reported again, it is checked like a new one |
+| Not potholes | Never shown to drivers |
+
+The first admin signs up in the app and is then chosen on the server with `python Server/set_role.py someone@example.com admin`. After that, admins add and remove reviewers on the page's Team tab.
+
+Databases from before reviewing existed are upgraded when the server starts. Their reports start as "Waiting", because the automatic check needs the spot that newer versions of the app send.
+
 ## Navigation and Road Health
 
-The **Map** tab shows streets coloured by how many separate potholes were reported per kilometre:
+The **Map** tab shows streets coloured by how many separate potholes were confirmed per kilometre:
 
 | Colour | Potholes per km | |
 | --- | --- | --- |

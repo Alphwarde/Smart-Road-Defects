@@ -1,2 +1,4 @@
 # Copy these lines into local.properties, next to sdk.dir, and fill them in.
 pothole.serverUrl=http://192.168.1.10:8000
+# Where people can ask about their data. Shown in the privacy notice.
+pothole.contactEmail=

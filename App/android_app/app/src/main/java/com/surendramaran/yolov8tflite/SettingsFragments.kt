@@ -33,6 +33,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         row(R.drawable.ic_info, R.string.terms) {
             home.open(TextFragment.showing(R.string.terms, R.string.terms_text))
         }
+        row(R.drawable.ic_privacy, R.string.privacy) { home.open(TextFragment.privacy()) }
         binding.signOut.root.setUp(R.drawable.ic_sign_out, R.string.sign_out) {
             PotholeApi.signOut()
             home.checkSession()
@@ -67,7 +68,8 @@ class TextFragment : Fragment(R.layout.fragment_text) {
         val binding = FragmentTextBinding.bind(view)
         binding.back.setOnClickListener { home.goBack() }
         binding.title.setText(requireArguments().getInt(TITLE))
-        binding.body.text = getText(requireArguments().getInt(BODY))
+        val body = requireArguments().getInt(BODY)
+        binding.body.text = if (body == R.string.privacy_text) requireContext().privacyNotice() else getText(body)
     }
 
     companion object {
@@ -76,6 +78,8 @@ class TextFragment : Fragment(R.layout.fragment_text) {
 
         fun showing(@StringRes title: Int, @StringRes body: Int) =
             TextFragment().apply { arguments = bundleOf(TITLE to title, BODY to body) }
+
+        fun privacy() = showing(R.string.privacy, R.string.privacy_text)
     }
 }
 

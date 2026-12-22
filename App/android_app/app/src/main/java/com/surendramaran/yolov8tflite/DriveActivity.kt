@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.graphics.drawable.Icon
 import android.hardware.SensorManager
 import android.location.Location
@@ -30,8 +32,6 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageCapture
-import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
@@ -44,6 +44,7 @@ import androidx.lifecycle.Lifecycle
 import com.surendramaran.yolov8tflite.databinding.ActivityDriveBinding
 import org.maplibre.android.MapLibre
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -60,7 +61,6 @@ class DriveActivity : AppCompatActivity() {
     private var map: RoadMap? = null
 
     private val throttle = DetectionThrottle()
-    private val imageCapture = ImageCapture.Builder().build()
     private var isConnected = false
 
     private val tone by lazy { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }.getOrNull() }
@@ -300,7 +300,7 @@ class DriveActivity : AppCompatActivity() {
         try {
             cameraProvider.unbindAll()
             cameraProvider.bindToLifecycle(
-                this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, imageCapture
+                this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis
             )
         } catch (e: Exception) {
             Log.e(TAG, "Could not start the camera", e)
@@ -313,60 +313,64 @@ class DriveActivity : AppCompatActivity() {
         val frame = image.use { it.toBitmap() }
         val detector = detector ?: Detector(applicationContext).also { detector = it }
         val boxes = detector.detect(frame, rotation)
-        frame.recycle()
 
-        runOnUiThread { showResult(boxes, if (rotation % 180 == 0) aspect else 1 / aspect) }
+        runOnUiThread {
+            val report = showResult(boxes, if (rotation % 180 == 0) aspect else 1 / aspect)
+            if (report == null) frame.recycle() else savePhoto(report, frame, rotation, boxes)
+        }
     }
 
-    private fun showResult(boxes: List<BoundingBox>, aspect: Float) {
+    /** Returns the new report's id if these boxes were reported. */
+    private fun showResult(boxes: List<BoundingBox>, aspect: Float): String? {
         // A last frame can arrive just after the activity stops.
-        if (isFinishing || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        if (isFinishing || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return null
 
         if (!isConnected) {
             isConnected = true
             binding.disconnect.setText(R.string.disconnect)
         }
         binding.overlay.setBoxes(boxes, aspect)
-        if (boxes.isNotEmpty() && throttle.tryAccept(SystemClock.uptimeMillis())) reportPothole()
+        // Standing still, the same pothole would be reported again and again, and the bump never felt.
+        if (boxes.isEmpty() || !locationTracker.isMoving || !throttle.tryAccept(SystemClock.uptimeMillis())) {
+            return null
+        }
+        return reportPothole()
     }
 
-    private fun reportPothole() {
+    private fun reportPothole(): String? {
         val id = UUID.randomUUID().toString()
-        val detectedAt = locationTracker.latest
+        val location = locationTracker.latest ?: return null
 
         viewModel.onDetected(null)
-        takePhoto(id)
         motionRecorder.record(MOTION_WINDOW_MILLIS) { motion ->
-            val location = detectedAt ?: locationTracker.latest
-            if (location != null) {
-                PotholeApi.uploadDetection(id, location, motion, viewModel::onDetected)
-            } else {
-                Log.w(TAG, "No location for detection $id, so it was not reported")
-            }
+            PotholeApi.uploadDetection(id, location, motion, viewModel::onDetected)
         }
+        return id
     }
 
-    private fun takePhoto(id: String) {
+    /**
+     * Sends the frame the pothole was found in, because the server checks that very spot. A photo
+     * taken now would show the road further on.
+     */
+    private fun savePhoto(id: String, frame: Bitmap, rotation: Int, boxes: List<BoundingBox>) {
         val photo = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "$id.jpg")
-        imageCapture.takePicture(
-            ImageCapture.OutputFileOptions.Builder(photo).build(),
-            ContextCompat.getMainExecutor(this),
-            object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    PotholeApi.uploadPhoto(id, photo)
-                }
-
-                override fun onError(e: ImageCaptureException) {
-                    Log.e(TAG, "Photo capture failed", e)
-                    photo.delete()
-                }
+        cameraExecutor.execute {
+            try {
+                val turn = Matrix().apply { setRotate(rotation.toFloat()) }
+                val upright = Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height, turn, true)
+                photo.outputStream().use { upright.compress(Bitmap.CompressFormat.JPEG, PHOTO_QUALITY, it) }
+                PotholeApi.uploadPhoto(id, photo, boxes.maxBy { it.confidence })
+            } catch (e: IOException) {
+                Log.e(TAG, "Could not save the photo", e)
+                photo.delete()
             }
-        )
+        }
     }
 
     private companion object {
         const val TAG = "DriveActivity"
         const val MOTION_WINDOW_MILLIS = 5_000L
+        const val PHOTO_QUALITY = 92
         const val MAP_OPEN = "map_open"
         const val SOUND = "sound"
         const val OFF = "off"

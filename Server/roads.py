@@ -24,20 +24,29 @@ def health(potholes, meters):
     return 'poor' if per_km >= POOR_FROM else 'fair' if per_km >= FAIR_FROM else 'good'
 
 
-def merge_reports(reports):
-    """Keeps one report of each pothole, however many times it was driven over."""
-    kept, cells = [], {}
+def group_reports(reports):
+    """One list for each pothole, with every report of it. The first report decides the place."""
+    groups, cells = [], {}
     for report in reports:
         point = (report['latitude'], report['longitude'])
         size = SAME_POTHOLE_METERS / DEGREE_METERS
         # Cells are wider than the distance everywhere south of 60 degrees north.
         row, column = math.floor(point[0] / size), math.floor(point[1] / (2 * size))
-        near = (other for r in (row - 1, row, row + 1) for c in (column - 1, column, column + 1)
-                for other in cells.get((r, c), ()))
-        if all(distance(point, other) > SAME_POTHOLE_METERS for other in near):
-            cells.setdefault((row, column), []).append(point)
-            kept.append(report)
-    return kept
+        near = (group for r in (row - 1, row, row + 1) for c in (column - 1, column, column + 1)
+                for place, group in cells.get((r, c), ())
+                if distance(point, place) <= SAME_POTHOLE_METERS)
+        group = next(near, None)
+        if group is None:
+            group = []
+            groups.append(group)
+            cells.setdefault((row, column), []).append((point, group))
+        group.append(report)
+    return groups
+
+
+def merge_reports(reports):
+    """Keeps one report of each pothole, however many times it was driven over."""
+    return [group[0] for group in group_reports(reports)]
 
 
 class Roads:
@@ -75,7 +84,7 @@ class Roads:
         margin = 2 * SECTION_METERS / DEGREE_METERS
         reports = self._reports(south - margin, west - margin, north + margin, east + margin)
         spots, stretches = [], {}
-        for report, street in self._with_streets(reports):
+        for report, street in self.with_streets(reports):
             # A street changes OSM way along its length, so its name says more than the way.
             key = street['name'] or street['way_id']
             spots.append((key, (report['latitude'], report['longitude'])))
@@ -128,12 +137,12 @@ class Roads:
     def _reports(self, south, west, north, east):
         with self.database.transaction() as db:
             rows = db.execute(
-                '''SELECT id, latitude, longitude FROM detections WHERE severity IS NOT NULL
+                '''SELECT id, latitude, longitude FROM detections WHERE status = 'confirmed'
                    AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
                    ORDER BY created_at, id''', (south, north, west, east)).fetchall()
         return merge_reports(rows)
 
-    def _with_streets(self, reports):
+    def with_streets(self, reports):
         """Pairs each report with its street. The map service is asked once, then it is remembered."""
         ids = json.dumps([report['id'] for report in reports])
         query = 'SELECT * FROM pothole_streets WHERE detection_id IN (SELECT value FROM json_each(?))'

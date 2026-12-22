@@ -66,18 +66,48 @@ CREATE TABLE IF NOT EXISTS profiles (
 '''
 
 
+# Columns added since the first version, so that older databases gain them too.
+#
+# status is new, confirmed, rejected or fixed. Drivers only see confirmed potholes.
+# role is driver, reviewer or admin.
+NEW_COLUMNS = {
+    'users': {'role': "TEXT NOT NULL DEFAULT 'driver'"},
+    'detections': {
+        'status': "TEXT NOT NULL DEFAULT 'new'",
+        'reviewed_by': 'INTEGER REFERENCES users(id) ON DELETE SET NULL',
+        'reviewed_at': 'INTEGER',
+        'has_fixed_photo': 'INTEGER NOT NULL DEFAULT 0',
+        'chance': 'REAL',  # That it is a real pothole, from checker.py. Empty if it wasn't checked.
+    },
+}
+
+
 class Database:
     def __init__(self, data_dir):
         self.photo_dir = os.path.join(data_dir, 'photos')
+        self.fixed_photo_dir = os.path.join(data_dir, 'fixed-photos')
         os.makedirs(self.photo_dir, exist_ok=True)
+        os.makedirs(self.fixed_photo_dir, exist_ok=True)
         self.path = os.path.join(data_dir, 'potholes.db')
         connection = sqlite3.connect(self.path)
         connection.execute('PRAGMA journal_mode = WAL')
         connection.executescript(SCHEMA)
+        for table, columns in NEW_COLUMNS.items():
+            existing = {row[1] for row in connection.execute(f'PRAGMA table_info({table})')}
+            for name, kind in columns.items():
+                if name not in existing:
+                    connection.execute(f'ALTER TABLE {table} ADD COLUMN {name} {kind}')
         connection.close()
 
-    def photo_path(self, detection_id):
-        return os.path.join(self.photo_dir, f'{detection_id}.jpg')
+    def photo_path(self, detection_id, fixed=False):
+        """The photo of the pothole, or with [fixed] the one of its repair."""
+        return os.path.join(self.fixed_photo_dir if fixed else self.photo_dir, f'{detection_id}.jpg')
+
+    def write_photo(self, detection_id, photo, fixed=False):
+        path = self.photo_path(detection_id, fixed)
+        with open(path + '.part', 'wb') as file:
+            file.write(photo)
+        os.replace(path + '.part', path)
 
     @contextmanager
     def transaction(self):

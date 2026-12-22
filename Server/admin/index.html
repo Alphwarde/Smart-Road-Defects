@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Smart Road reviews</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Smart Road reviews</h1>
+    <button id="sign-out" class="plain" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <p id="message" role="alert" hidden></p>
+
+    <form id="sign-in" hidden>
+      <h2>Sign in</h2>
+      <p>Use your account from the app. If you forgot your password, reset it in the app.</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Sign in</button>
+    </form>
+
+    <div id="signed-in" hidden>
+      <nav aria-label="Reports">
+        <button data-page="new">Waiting <span></span></button>
+        <button data-page="confirmed">Confirmed <span></span></button>
+        <button data-page="fixed">Fixed <span></span></button>
+        <button data-page="rejected">Not potholes <span></span></button>
+        <button data-page="team" hidden>Team</button>
+      </nav>
+
+      <section id="reports">
+        <div class="filters">
+          <label>Severity
+            <select id="severity">
+              <option value="">All</option>
+              <option value="Severe">Dangerous</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Minor">Minor</option>
+            </select>
+          </label>
+          <label>Street <input id="street" type="search" placeholder="Any street"></label>
+        </div>
+        <p id="summary" role="status"></p>
+        <div id="cards"></div>
+      </section>
+
+      <section id="team" hidden>
+        <h2>Who can review</h2>
+        <p>Reviewers mark repairs and correct mistakes. Admins can also change this list.</p>
+        <ul id="members"></ul>
+        <form id="add-member">
+          <label>Email of someone who has signed up <input name="email" type="email" required></label>
+          <label>Role
+            <select name="role">
+              <option value="reviewer">Reviewer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <button>Add</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <template id="card">
+    <article>
+      <div class="photo">
+        <img alt="" hidden>
+        <p>No photo was sent</p>
+        <button class="plain previous" aria-label="Previous photo" hidden>‹</button>
+        <button class="plain next" aria-label="Next photo" hidden>›</button>
+        <span class="caption"></span>
+      </div>
+      <div class="details">
+        <p><b class="severity"></b> <span class="street"></span></p>
+        <p class="when"></p>
+        <p class="checked"></p>
+        <a target="_blank" rel="noopener noreferrer">Open in map</a>
+        <form class="repair" hidden>
+          <label>Photo of the repair (optional) <input type="file" accept="image/jpeg"></label>
+          <div class="actions">
+            <button>Save as fixed</button>
+            <button type="button" class="plain cancel">Cancel</button>
+          </div>
+        </form>
+        <div class="actions choices"></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

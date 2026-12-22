@@ -27,6 +27,8 @@ android {
 
         val serverUrl = localProperty("pothole.serverUrl")
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
+        // Shown in the privacy notice. Left out of it when empty.
+        buildConfigField("String", "CONTACT_EMAIL", "\"${localProperty("pothole.contactEmail")}\"")
         // Plain HTTP is only allowed when the configured server needs it.
         manifestPlaceholders["cleartextTraffic"] = serverUrl.startsWith("http://").toString()
     }

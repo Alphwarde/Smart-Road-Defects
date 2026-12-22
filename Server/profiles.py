@@ -26,14 +26,14 @@ class Profiles:
 
     def get(self, user_id):
         with self.database.transaction() as db:
-            email = db.execute('SELECT email FROM users WHERE id = ?', (user_id,)).fetchone()['email']
+            user = db.execute('SELECT email, role FROM users WHERE id = ?', (user_id,)).fetchone()
             row = db.execute('SELECT * FROM profiles WHERE user_id = ?', (user_id,)).fetchone()
             reports = db.execute(
                 '''SELECT latitude, longitude FROM detections
-                   WHERE user_id = ? AND severity IS NOT NULL''', (user_id,)).fetchall()
+                   WHERE user_id = ? AND status != 'rejected' AND severity IS NOT NULL''', (user_id,)).fetchall()
         details = json.loads(row['details']) if row else {
             'vehicles': [], 'current': 0, 'passengers': 0, 'daily_distance': None, 'city': None}
-        return {**details, 'email': email, 'avoided': row['avoided'] if row else 0,
+        return {**details, **dict(user), 'avoided': row['avoided'] if row else 0,
                 'detected': len(merge_reports(reports))}
 
     def save(self, user_id, data):

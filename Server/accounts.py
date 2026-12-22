@@ -17,6 +17,7 @@ CODE_LIFETIME = 10 * MINUTE
 CODE_ATTEMPTS = 5
 SESSION_LIFETIME = 90 * DAY
 PASSWORD_LENGTH = range(8, 129)
+ROLES = ('driver', 'reviewer', 'admin')
 EMAIL_PATTERN = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
 
 # Compared against when an email is unknown, so that reply takes just as long.
@@ -111,6 +112,33 @@ class Accounts:
         if session is None:
             raise ApiError(401, 'Sign in again')
         return session['user_id']
+
+    def reviewer_id_for(self, token, admin=False):
+        """The user behind [token], who must be a reviewer or, if [admin], an admin."""
+        user_id = self.user_id_for(token)
+        with self.database.transaction() as db:
+            role = db.execute('SELECT role FROM users WHERE id = ?', (user_id,)).fetchone()['role']
+        if role != 'admin' and (admin or role != 'reviewer'):
+            raise ApiError(403, "Your account can't do this")
+        return user_id
+
+    def team(self):
+        with self.database.transaction() as db:
+            rows = db.execute(
+                "SELECT email, role FROM users WHERE role != 'driver' ORDER BY role, email").fetchall()
+        return [dict(row) for row in rows]
+
+    def set_role(self, email, role, changed_by=None):
+        email = clean_email(email)
+        if role not in ROLES:
+            raise ApiError(400, 'Unknown role')
+        with self.database.transaction() as db:
+            user = db.execute('SELECT id FROM users WHERE email = ?', (email,)).fetchone()
+            if user is None:
+                raise ApiError(404, 'Nobody has signed up with that email yet')
+            if user['id'] == changed_by:
+                raise ApiError(400, "You can't change your own role")  # So an admin always remains.
+            db.execute('UPDATE users SET role = ? WHERE id = ?', (role, user['id']))
 
     def _start_session(self, db, user_id):
         db.execute('DELETE FROM sessions WHERE expires_at <= ?', (now(),))

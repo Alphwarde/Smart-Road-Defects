@@ -90,6 +90,8 @@ class RoadsTest(unittest.TestCase):
             self.count += 1
             Detections(self.database).save_readings(
                 f'd{self.count}', None, {'latitude': 32.0 + km * KM, 'longitude': longitude, **READINGS})
+        with self.database.transaction() as db:
+            db.execute("UPDATE detections SET status = 'confirmed'")
 
     def routes(self):
         return self.roads.routes((32, 36), (32.02, 36))
@@ -149,6 +151,13 @@ class RoadsTest(unittest.TestCase):
         self.maps.usual = [road(36.0), road(36.01, seconds=120)]
         self.assertEqual([True, False], [route['suggested'] for route in self.routes()])
         self.assertEqual([], self.maps.avoided)
+
+    def test_unconfirmed_reports_do_not_colour_roads(self):
+        self.report(.02, .05, .08, .2)
+        for status in ('new', 'rejected', 'fixed'):
+            with self.database.transaction() as db:
+                db.execute('UPDATE detections SET status = ?', (status,))
+            self.assertEqual([], self.roads.streets(31.9, 35.9, 32.1, 36.1))
 
     def test_streets(self):
         self.report(.02, .05, .08, .2)

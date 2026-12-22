@@ -9,13 +9,17 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.surendramaran.yolov8tflite.databinding.ActivityHomeBinding
 
-/** The four tabs. Sends the driver to sign in, or to finish setting up, when that comes first. */
+/** The four tabs. Sends the driver to agree, sign in or finish setting up when that comes first. */
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Consent.isGiven(this)) {
+            leaveFor(ConsentActivity::class.java)
+            return
+        }
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -44,6 +44,10 @@
     <string name="language">Language</string>
     <string name="faqs">FAQs</string>
     <string name="terms">Terms of use</string>
+    <string name="privacy">Privacy notice</string>
+    <string name="before_you_start">Before you start</string>
+    <string name="agree">Agree and continue</string>
+    <string name="decline">Decline and close</string>
     <string name="sign_out">Sign Out</string>
     <string name="saved">Saved</string>
     <string name="starting_location">Starting Location</string>
@@ -99,8 +103,10 @@
     <string name="passwords_differ">The passwords don\'t match</string>
     <string name="server_unreachable">Can\'t reach the server. Check your connection and try again</string>
     <string name="app_title_lines">Smart Road\nDefects Detection\nSystem</string>
-    <string name="faqs_text"><b>How does it find potholes?</b>\nPress Connect with the phone in its car mount, facing the road. The camera looks for potholes while you drive, and the motion sensors judge how bad each one is.\n\n<b>When does it warn me?</b>\nAbout 10 seconds before a pothole that someone has reported. When you drive slowly, at least 100 meters before a dangerous one, 50 before a moderate one and 30 before a minor one.\n\n<b>What do the colours on the map mean?</b>\nBlue streets have few or no reported potholes for their length, yellow ones have some and red ones have many. Zoom in to see each pothole: red is dangerous, yellow is moderate and blue is minor.\n\n<b>How is the money saved worked out?</b>\nIt is a rough estimate: a fixed amount for every pothole you were warned about and then passed.\n\n<b>Can I use another app while driving?</b>\nYes, on Android 8 or newer. Leave the app while connected and the camera continues in a small window.</string>
-    <string name="terms_text">Keep your attention on the road. Warnings can be late, wrong or missing, so never rely on them alone.\n\nWhen a pothole is found, the app sends its photo, location and motion readings to our server, linked to your account. Its location and severity are shown to other drivers, without your name.\n\nPlaces you search for and routes you ask for go through our server to map services, without your account details.</string>
+    <string name="faqs_text"><b>How does it find potholes?</b>\nPress Connect with the phone in its car mount, facing the road. The camera looks for potholes while you drive, and the motion sensors judge how bad each one is.\n\n<b>When does it warn me?</b>\nAbout 10 seconds before a pothole that someone has reported. When you drive slowly, at least 100 meters before a dangerous one, 50 before a moderate one and 30 before a minor one.\n\n<b>What do the colours on the map mean?</b>\nBlue streets have few or no reported potholes for their length, yellow ones have some and red ones have many. Zoom in to see each pothole: red is dangerous, yellow is moderate and blue is minor.\n\n<b>How is the money saved worked out?</b>\nIt is a rough estimate: a fixed amount for every pothole you were warned about and then passed.\n\n<b>Can I use another app while driving?</b>\nYes, on Android 8 or newer. Leave the app while connected and the camera continues in a small window.\n\n<b>Why isn\'t the pothole I found on the map?</b>\nA reviewer checks each report first, so the map only shows real potholes. Once it is fixed, it leaves the map. The app also only reports while the car is moving.</string>
+    <string name="terms_text">Keep your attention on the road. Warnings can be late, wrong or missing, so never rely on them alone.\n\nSet up the phone before you drive, and follow the traffic laws.</string>
+    <string name="privacy_text"><b>What we keep</b>\nYour email address, a scrambled form of your password, and your answers about your cars, city and driving.\n\nWhile you are connected and moving, the app sends each pothole it finds to our server: a photo of the road, its location and time, and 5 seconds of motion readings. They are linked to your account.\n\n<b>Photos</b>\nOur server blurs the people and vehicles it finds before it saves a photo. It can miss some.\n\n<b>Who sees it</b>\nReviewers see the photo, place and time of each report, but not who sent it. Other drivers see only the place and severity of confirmed potholes.\n\n<b>Maps</b>\nPlaces you search for and routes you ask for go through our server to map services, without your account details. The map itself loads from OpenFreeMap, which sees your internet address and the area you look at.</string>
+    <string name="privacy_contact">To see, correct or delete your data, write to ^1.</string>
     <plurals name="pothole_count">
         <item quantity="one">%1$s pothole reported</item>
         <item quantity="other">%1$s potholes reported</item>

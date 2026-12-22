@@ -1,6 +1,6 @@
 # Smart Road Defects Detection System 🚦🚗
 
-[![Project Status](https://img.shields.io/badge/Status-Concept%20Phase-blue)](https://www.repostatus.org/#concept)  [![License](https://img.shields.io/badge/License-MIT-brightgreen)](LICENSE) <!-- Replace with your actual license badge if applicable -->
+[![Project Status](https://img.shields.io/badge/Status-Concept%20Phase-blue)](https://www.repostatus.org/#concept)  [![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
 
 **Making Roads Safer and Smarter for Everyone.**
 
@@ -254,9 +254,14 @@ We welcome contributions to this project in the future!  If you are interested i
 
 ## License
 
-This project is currently under 
-Apache License 2.0
-. See the [LICENSE](LICENSE) file for more details.
+This project is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). If you share the app or a changed version of it, or run a changed server that other people use, you must offer them its source code under the same license.
+
+Some parts come from others and keep their own terms:
+
+- **Original project:** this is a modified version of [Smart Pothole Detection System](https://github.com/Team-POFR/Smart-Pothole-Detection-System) by Team-POFR, released under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
+- **YOLO models:** made with [Ultralytics YOLO](https://www.ultralytics.com/license), AGPL-3.0.
+- **Training photos:** RDD2022 (Arya et al.), CC BY-SA 4.0. The photos are not in this repository.
+- **Website:** Bootstrap and jQuery, MIT.
 
 ## Contact & Support
 

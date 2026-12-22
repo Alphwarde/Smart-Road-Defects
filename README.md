@@ -141,7 +141,7 @@ The app follows the Figma design, in English and Arabic. Its main parts:
 | Connected | Finds potholes and reports them while the car is moving, and warns about 10 seconds before one that was reported. At low speed that is at least 100, 50 or 30 metres before a dangerous, moderate or minor one, and never more than 350. Leaving the app keeps it running in a small window (Android 8 and newer) |
 | Vehicles | The list of cars. Makes and models come from `assets/cars.txt` |
 | Map | Road health, each confirmed pothole when zoomed in, and routes between two places |
-| Settings | Personal information, language, FAQs, terms of use, privacy notice and signing out |
+| Settings | Personal information, language, FAQs, terms of use, privacy notice, a link to this source code, and signing out |
 
 "Potholes avoided" counts potholes the driver was warned about and then passed. "Estimated Money Saved" multiplies that by an assumed 0.75 JD, which is `DINARS_PER_POTHOLE` in `Profiles.kt`.
 

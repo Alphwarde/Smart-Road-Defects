@@ -1,11 +1,14 @@
 package com.surendramaran.yolov8tflite
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import androidx.core.os.ConfigurationCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.os.bundleOf
@@ -34,6 +37,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             home.open(TextFragment.showing(R.string.terms, R.string.terms_text))
         }
         row(R.drawable.ic_privacy, R.string.privacy) { home.open(TextFragment.privacy()) }
+        row(R.drawable.ic_code, R.string.source_code) { openSourceCode() }
         binding.signOut.root.setUp(R.drawable.ic_sign_out, R.string.sign_out) {
             PotholeApi.signOut()
             home.checkSession()
@@ -48,6 +52,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         setOnClickListener(onClick)
     }
 
+    /** The AGPL asks that people who use the app can get its source code. */
+    private fun openSourceCode() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, SOURCE_CODE.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // No browser: at least show the address.
+            Toast.makeText(requireContext(), SOURCE_CODE, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun pickLanguage(row: View) {
         val current = LANGUAGES.keys.indexOf(ConfigurationCompat.getLocales(resources.configuration)[0]?.language)
         row.showMenu(LANGUAGES.values.toList(), current) {
@@ -58,6 +72,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private companion object {
         val LANGUAGES = mapOf("en" to "English", "ar" to "العربية")
+        const val SOURCE_CODE = "https://github.com/Alphwarde/Smart-Road-Defects"
     }
 }
 

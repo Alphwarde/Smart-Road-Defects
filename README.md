@@ -252,6 +252,14 @@ We welcome contributions to this project in the future!  If you are interested i
 * **Global Dataset and Expansion:**  Expand data collection efforts globally to create a truly comprehensive and worldwide dataset of road quality measures.
 * **Integration with Navigation Apps:**  Work towards direct integration with popular navigation apps like Google Maps to provide seamless real-time warnings to a wider user base.
 
+## Development History
+
+- **2024:** the project was created for a competition.
+- **Early 2025:** the code was uploaded to GitHub, and development then stopped.
+- **Mid 2026:** development started again.
+
+The project is deposited at the Department of the National Library in Jordan (دائرة المكتبة الوطنية الأردنية).
+
 ## License
 
 This project is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). If you share the app or a changed version of it, or run a changed server that other people use, you must offer them its source code under the same license.
